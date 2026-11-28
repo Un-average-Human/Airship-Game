@@ -6,11 +6,12 @@ extends Node
 
 @export var interact_ray: RayCast3D
 @export var hand: Marker3D
+
 @export var visuals_interact_ray: RayCast3D
 @export var visuals_hand: Marker3D
 
-var target_hand: Marker3D
-var target_raycast: RayCast3D
+
+
 
 @export_subgroup("Weight Thresholds")
 @export var light_threshold: float = 50
@@ -30,10 +31,10 @@ var is_grabbing_toggleable: bool = false
 var grabbed_object: RigidBody3D = null
 var last_player_pos: Vector3 = Vector3.ZERO
 
-func _ready() -> void:
-	SignalBus.update_ghost_room_status.connect(_manage_interaction)
-	target_hand = hand
-	target_raycast = interact_ray
+
+
+
+
 
 func _unhandled_input(_event: InputEvent) -> void:
 	if not is_grabbing_toggleable:
@@ -49,47 +50,25 @@ func _unhandled_input(_event: InputEvent) -> void:
 				_drop()
 
 func _physics_process(delta: float) -> void:
-	#calculates the player speed to use as a variable, allowing the package to be moved
-	#based on the player position instead of the world's position (aka itll move at the same
-	#speed no matter how fast the player is going
+	#calculates the player speed to use as a variable, allowing
 	var player_vel = Vector3.ZERO
 	if last_player_pos != Vector3.ZERO:
 		player_vel = (player.global_position - last_player_pos) / delta
 	last_player_pos = player.global_position
 
 	if grabbed_object != null and is_multiplayer_authority():
-		_pull_object.rpc(grabbed_object.get_path(), target_hand.global_position, player_vel)
+		_pull_object.rpc(grabbed_object.get_path(), hand.global_position, player_vel)
 
 
 
-func _manage_interaction(player_in_room: CharacterBody3D, body_in_ghost_room: bool):
-	if player_in_room != player:
-		return
-		
-	target_hand = _get_target_hand()
 
-func _get_target_ray():
-	pass
 
-func _get_target_hand() -> Marker3D:
-	if player.is_in_group("InGhostRoom"):
-		print("player in room")
-		if grabbed_object:
-			print(grabbed_object.is_in_group("InGhostRoom"))
-		if grabbed_object and not grabbed_object.is_in_group("InGhostRoom"):
-			print("visual hand")
-			return visuals_hand
-		else:
-			print("hand")
-			return hand
-	else:
-		return hand
 
 
 
 func _grab() -> void:
-	if target_raycast.is_colliding():
-		var collider = target_raycast.get_collider()
+	if interact_ray.is_colliding():
+		var collider = interact_ray.get_collider()
 		if collider is Package:
 			if collider.is_grabbed == false and grabbed_object == null:
 				print("grabbed object")

@@ -18,11 +18,12 @@ func _on_area_entered(body: Node3D) -> void:
 				_enter_ghost_state(body)
 				players.append(body)
 			"Package":
-				if not body.is_grabbed:
-					_enter_ghost_state(body)
-					packages.append(body)
+				_enter_ghost_state(body)
+				packages.append(body)
 
 func _enter_ghost_state(body: Node3D) -> void:
+	if body.is_in_group("InGhostRoom") or not ("visuals" in body):
+		return
 	if "visuals" in body:
 		#manage visuals
 		var visuals: Node3D = body.visuals
@@ -37,6 +38,8 @@ func _enter_ghost_state(body: Node3D) -> void:
 		body.global_position = ghost_world_pos
 
 func _exit_ghost_state(body: Node3D) -> void:
+	if not body.is_in_group("InGhostRoom") or not ("visuals" in body):
+		return
 	if "visuals" in body:
 		var visuals: Node3D = body.visuals
 		#manage the player position
@@ -57,11 +60,6 @@ func _on_area_exited(body: Node3D) -> void:
 			packages.erase(body)
 
 func _process(delta: float) -> void:
-	for body in enter_area.get_overlapping_bodies():
-		if body is Package:
-			if not body.is_grabbed and not packages.has(body):
-				_enter_ghost_state(body)
-				packages.append(body)
 	for object: Node3D in packages + players:
 		if is_instance_valid(object.visuals):
 			var visuals: Node3D = object.visuals

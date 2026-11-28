@@ -12,7 +12,7 @@ var weight: float
 var package_mesh: Mesh
 
 @export_subgroup("To Be Synced")
-@export var is_grabbed: bool = false 
+@export var is_grabbed: bool = false
 @export var holder: NodePath = ""
 @export var visuals: Node3D
 
