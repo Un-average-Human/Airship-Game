@@ -10,9 +10,6 @@ extends Node
 @export var visuals_interact_ray: RayCast3D
 @export var visuals_hand: Marker3D
 
-
-
-
 @export_subgroup("Weight Thresholds")
 @export var light_threshold: float = 50
 @export var medium_threshold: float = 100
@@ -30,11 +27,6 @@ var current_pull_strength: float = light_pull_strength
 var is_grabbing_toggleable: bool = false
 var grabbed_object: RigidBody3D = null
 var last_player_pos: Vector3 = Vector3.ZERO
-
-
-
-
-
 
 func _unhandled_input(_event: InputEvent) -> void:
 	if not is_grabbing_toggleable:
@@ -58,13 +50,6 @@ func _physics_process(delta: float) -> void:
 
 	if grabbed_object != null and is_multiplayer_authority():
 		_pull_object.rpc(grabbed_object.get_path(), hand.global_position, player_vel)
-
-
-
-
-
-
-
 
 func _grab() -> void:
 	if interact_ray.is_colliding():
