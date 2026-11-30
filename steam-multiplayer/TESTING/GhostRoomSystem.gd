@@ -13,10 +13,14 @@ func _ready() -> void:
 	exit_area.body_exited.connect(_on_area_exited)
 
 func _on_area_entered(body: Node3D) -> void:
-		match body.get_script().get_global_name():
-			"Player":
+	match body.get_script().get_global_name():
+		"Player":
+			_enter_ghost_state(body)
+			players.append(body)
+		"Package":
+			if not body.is_grabbed:
 				_enter_ghost_state(body)
-				players.append(body)
+				packages.append(body)
 
 func _enter_ghost_state(body: Node3D) -> void:
 	if "visuals" in body:
@@ -46,15 +50,19 @@ func _on_area_exited(body: Node3D) -> void:
 		"Player":
 			_exit_ghost_state(body)
 			players.erase(body)
+		"Package":
+			_exit_ghost_state(body)
+			packages.erase(body)
 
-func _process(delta: float) -> void:
-	for package in packages:
-		if package.is_grabbed:
-			if get_node(package.holder).is_in_group("InGhostRoom"):
-				pass
+func _physics_process(delta: float) -> void:
+	for body in enter_area.get_overlapping_bodies():
+		if body is Package and body.is_grabbed and not body.is_in_group("InGhostRoom"):
+			if get_node(body.holder).is_in_group("InGhostRoom"):
+				_enter_ghost_state(body)
+				packages.append(body)
 
 	for object: Node3D in packages + players:
-		if is_instance_valid(object.visuals):
+		if is_instance_valid(object) and is_instance_valid(object.visuals):
 			var visuals: Node3D = object.visuals
 			var local_pos: Vector3 = ghost_room.to_local(object.global_position)
 			

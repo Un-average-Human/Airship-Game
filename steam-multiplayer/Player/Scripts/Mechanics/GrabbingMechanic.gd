@@ -61,14 +61,8 @@ func _unhandled_input(_event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	#calculates the player speed to use as a variable, allowing
-	var player_vel = Vector3.ZERO
-	if last_player_pos != Vector3.ZERO:
-		player_vel = (player.global_position - last_player_pos) / delta
-	last_player_pos = player.global_position
-
 	if grabbed_object != null and is_multiplayer_authority():
-		_pull_object.rpc(grabbed_object.get_path(), hand.global_position, player_vel)
+		_pull_object.rpc(grabbed_object.get_path(), hand.global_position, player.velocity + player.get_platform_velocity())
 
 
 
