@@ -26,11 +26,17 @@ size = Vector3(5, 0.1, 5)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lka76"]
 albedo_color = Color(0, 0.11372549, 0, 1)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_lka76"]
+size = Vector3(4, 3, 4)
+
 [sub_resource type="BoxMesh" id="BoxMesh_lka76"]
 size = Vector3(5, 0.1, 5)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nc3cx"]
 albedo_color = Color(0, 0, 0.28627452, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xu5ya"]
+size = Vector3(5, 3, 5)
 
 [sub_resource type="Animation" id="Animation_qttsa"]
 length = 0.001
@@ -91,6 +97,14 @@ shape = SubResource("BoxShape3D_j8abd")
 mesh = SubResource("BoxMesh_j8abd")
 surface_material_override/0 = SubResource("StandardMaterial3D_lka76")
 
+[node name="Area3D" type="Area3D" parent="AnimatableBody3D" unique_id=1845677377]
+collision_layer = 0
+collision_mask = 10
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AnimatableBody3D/Area3D" unique_id=1480410221]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_lka76")
+
 [node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1553310123]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
 
@@ -100,6 +114,14 @@ shape = SubResource("BoxShape3D_j8abd")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=141841342]
 mesh = SubResource("BoxMesh_lka76")
 surface_material_override/0 = SubResource("StandardMaterial3D_nc3cx")
+
+[node name="Area3D" type="Area3D" parent="StaticBody3D" unique_id=1376569560]
+collision_layer = 0
+collision_mask = 10
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D/Area3D" unique_id=1025482956]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_xu5ya")
 
 [node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=652972401]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, 0)

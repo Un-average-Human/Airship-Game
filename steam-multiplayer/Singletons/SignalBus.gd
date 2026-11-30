@@ -1,3 +1,4 @@
 extends Node
 
-signal update_ghost_room_status
+signal entered_ghost_room
+signal exited_ghost_room

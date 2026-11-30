@@ -10,6 +10,9 @@ extends Node
 @export var visuals_interact_ray: RayCast3D
 @export var visuals_hand: Marker3D
 
+
+
+
 @export_subgroup("Weight Thresholds")
 @export var light_threshold: float = 50
 @export var medium_threshold: float = 100
@@ -28,6 +31,20 @@ var is_grabbing_toggleable: bool = false
 var grabbed_object: RigidBody3D = null
 var last_player_pos: Vector3 = Vector3.ZERO
 
+
+func _ready() -> void:
+	SignalBus.entered_ghost_room.connect(_manage_ghost_room_state.bind(true))
+
+
+
+func _manage_ghost_room_state(entered: bool) -> void:
+	print(entered)
+
+func _manage_hands():
+	pass
+
+
+
 func _unhandled_input(_event: InputEvent) -> void:
 	if not is_grabbing_toggleable:
 		if Input.is_action_just_pressed("grab"):
@@ -41,6 +58,8 @@ func _unhandled_input(_event: InputEvent) -> void:
 			else:
 				_drop()
 
+
+
 func _physics_process(delta: float) -> void:
 	#calculates the player speed to use as a variable, allowing
 	var player_vel = Vector3.ZERO
@@ -50,6 +69,8 @@ func _physics_process(delta: float) -> void:
 
 	if grabbed_object != null and is_multiplayer_authority():
 		_pull_object.rpc(grabbed_object.get_path(), hand.global_position, player_vel)
+
+
 
 func _grab() -> void:
 	if interact_ray.is_colliding():
