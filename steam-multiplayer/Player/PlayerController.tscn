@@ -23,18 +23,16 @@ properties/1/path = NodePath(".:rotation")
 properties/1/spawn = true
 properties/1/replication_mode = 1
 
-[node name="player" type="CharacterBody3D" unique_id=863670502 node_paths=PackedStringArray("neck", "camera", "interact_raycast", "visuals", "multiplayer_synchronizer")]
+[node name="player" type="CharacterBody3D" unique_id=863670502 node_paths=PackedStringArray("neck", "camera", "interact_raycast", "visuals")]
 collision_layer = 2
 collision_mask = 15
 floor_constant_speed = true
-platform_floor_layers = 4294901760
 script = ExtResource("1_ldje2")
 neck = NodePath("Neck")
 camera = NodePath("Visuals/VisualsNeck/PlayerCamera")
 interact_raycast = NodePath("Neck/InteractRay")
 multiplayer_compatible = true
 visuals = NodePath("Visuals")
-multiplayer_synchronizer = NodePath("MultiplayerSynchronizer")
 
 [node name="Neck" type="Node3D" parent="." unique_id=1988158104]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
@@ -84,7 +82,6 @@ mesh = SubResource("CapsuleMesh_j8abd")
 shape = SubResource("CapsuleShape3D_j8abd")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1836853694]
-replication_interval = 0.05
 replication_config = SubResource("SceneReplicationConfig_f0yg5")
 
 [node name="Mechanics" type="Node" parent="." unique_id=1744217233]
