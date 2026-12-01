@@ -54,6 +54,7 @@ var players: Array[Player]
 var last_transform: Transform3D
 
 func _ready() -> void:
+	
 	last_transform = global_transform
 	max_upward_thrust = (max_lift - mass * 9.8) / 9.8
 	adjustable_lift = max_lift - min_lift

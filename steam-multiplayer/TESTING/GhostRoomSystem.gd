@@ -60,6 +60,9 @@ func _physics_process(delta: float) -> void:
 			if get_node(body.holder).is_in_group("InGhostRoom"):
 				_enter_ghost_state(body)
 				packages.append(body)
+		elif body is Package and not body.is_grabbed:
+			_enter_ghost_state(body)
+			packages.append(body)
 
 	for object: Node3D in packages + players:
 		if is_instance_valid(object) and is_instance_valid(object.visuals):
