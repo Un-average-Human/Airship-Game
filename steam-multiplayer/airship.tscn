@@ -38,6 +38,12 @@ height = 0.041015625
 size = Vector3(1, 4, 9)
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_w4ouc"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_j8abd"]
 radius = 2.0
@@ -88,7 +94,6 @@ size = Vector3(0.1, 10, 1.5)
 size = Vector3(1, 1.7, 0.6)
 
 [node name="Airship" type="RigidBody3D" unique_id=11995041 node_paths=PackedStringArray("gas_valve", "vent_valve", "rudder", "propeller", "helm", "airship_area")]
-process_physics_priority = -100
 collision_layer = 0
 mass = 1000.0
 angular_damp = 2.0
@@ -145,6 +150,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1012695, -3.7000003)
 shape = SubResource("BoxShape3D_j8abd")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=2073082866]
+process_physics_priority = -1
 replication_config = SubResource("SceneReplicationConfig_w4ouc")
 
 [node name="TickInterpolation3D" type="Node3D" parent="." unique_id=1191227001 node_paths=PackedStringArray("object_updating", "multiplayer_synchronizer")]
