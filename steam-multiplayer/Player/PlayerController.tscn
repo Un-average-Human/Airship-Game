@@ -30,7 +30,7 @@ collision_mask = 15
 floor_constant_speed = true
 script = ExtResource("1_ldje2")
 neck = NodePath("Neck")
-camera = NodePath("Neck/PlayerCamera")
+camera = NodePath("Visuals/VisualsNeck/PlayerCamera")
 interact_raycast = NodePath("Neck/InteractRay")
 multiplayer_compatible = true
 visuals = NodePath("Visuals")
@@ -52,13 +52,13 @@ remote_path = NodePath("../../Visuals/VisualsNeck")
 update_position = false
 update_scale = false
 
-[node name="PlayerCamera" type="Camera3D" parent="Neck" unique_id=1385574841]
-transform = Transform3D(1, 0, 0, 0, 1, 2.9802319e-08, 0, -2.9802319e-08, 1, 0, 0, 0)
-
 [node name="Visuals" type="Node3D" parent="." unique_id=1038279948]
 
 [node name="VisualsNeck" type="Node3D" parent="Visuals" unique_id=353250062]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="PlayerCamera" type="Camera3D" parent="Visuals/VisualsNeck" unique_id=1385574841]
+transform = Transform3D(1, 0, 0, 0, 1, 2.9802319e-08, 0, -2.9802319e-08, 1, 0, 0, 0)
 
 [node name="VisualsInteractRay" type="RayCast3D" parent="Visuals/VisualsNeck" unique_id=443886599]
 process_priority = -1

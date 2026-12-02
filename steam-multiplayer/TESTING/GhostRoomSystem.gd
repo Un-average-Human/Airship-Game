@@ -1,73 +1,36 @@
 extends AnimatableBody3D
 
-@onready var enter_area: Area3D = $Area3D
-@onready var exit_area: Area3D = $"../StaticBody3D/Area3D"
+@export var entry_inner_area: Area3D
+@export var entry_outer_area: Area3D
+
+@export var exit_area: Area3D
 
 @onready var ghost_room: StaticBody3D = $"../StaticBody3D"
 
-var players: Array[CharacterBody3D]
-var packages: Array[Package]
+var players_in_area: Array[CharacterBody3D]
+var packages_in_area: Array[Package]
 
 func _ready() -> void:
-	enter_area.body_entered.connect(_on_area_entered)
-	exit_area.body_exited.connect(_on_area_exited)
-
-func _on_area_entered(body: Node3D) -> void:
-	match body.get_script().get_global_name():
-		"Player":
-			_enter_ghost_state(body)
-			players.append(body)
-		"Package":
-			if not body.is_grabbed:
-				_enter_ghost_state(body)
-				packages.append(body)
-
-func _enter_ghost_state(body: Node3D) -> void:
-	if "visuals" in body:
-		#manage visuals
-		var visuals: Node3D = body.visuals
-		visuals.set_as_top_level(true)
-		body.add_to_group("InGhostRoom")
-		print("changed visuals")
-		
-		#manage the player position
-		var relative_pos: Vector3 = to_local(body.global_position)
-		var ghost_world_pos: Vector3 = ghost_room.to_global(relative_pos)
-		body.global_position = ghost_world_pos
-
-func _exit_ghost_state(body: Node3D) -> void:
-	if "visuals" in body:
-		var visuals: Node3D = body.visuals
-		#manage the player position
-		body.global_position = visuals.global_position
-		
-		#manage visuals
-		visuals.set_as_top_level(false)
-		body.remove_from_group("InGhostRoom")
-
-func _on_area_exited(body: Node3D) -> void:
-	match body.get_script().get_global_name():
-		"Player":
-			_exit_ghost_state(body)
-			players.erase(body)
-		"Package":
-			_exit_ghost_state(body)
-			packages.erase(body)
+	exit_area.body_entered.connect(_exit_ghost_room)
 
 func _physics_process(delta: float) -> void:
-	for body in enter_area.get_overlapping_bodies():
-		if body is Package and body.is_grabbed and not body.is_in_group("InGhostRoom"):
-			if get_node(body.holder).is_in_group("InGhostRoom"):
-				_enter_ghost_state(body)
-				packages.append(body)
-		elif body is Package and not body.is_grabbed:
-			_enter_ghost_state(body)
-			packages.append(body)
+	for body in entry_inner_area.get_overlapping_bodies():
+		if not entry_outer_area.overlaps_body(body):
+			_enter_ghost_room(body)
+	
+	for body in players_in_area + packages_in_area:
+		print(body.name)
 
-	for object: Node3D in packages + players:
-		if is_instance_valid(object) and is_instance_valid(object.visuals):
-			var visuals: Node3D = object.visuals
-			var local_pos: Vector3 = ghost_room.to_local(object.global_position)
-			
-			visuals.global_position = to_global(local_pos)
-			visuals.global_basis = global_basis * object.global_basis
+
+
+func _enter_ghost_room(body: Node3D):
+	if body is Package and not packages_in_area.has(body):
+		packages_in_area.append(body)
+	elif body is Player and not players_in_area.has(body):
+		players_in_area.append(body)
+
+func _exit_ghost_room(body: Node3D):
+	if body is Package and packages_in_area.has(body):
+		pass
+	elif body is Player and players_in_area.has(body):
+		pass
