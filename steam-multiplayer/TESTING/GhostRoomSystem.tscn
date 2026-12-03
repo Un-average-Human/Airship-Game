@@ -104,11 +104,12 @@ shadow_enabled = true
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1001767669]
 environment = SubResource("Environment_xu5ya")
 
-[node name="AnimatableBody3D" type="AnimatableBody3D" parent="." unique_id=1302244011 node_paths=PackedStringArray("entry_inner_area", "entry_outer_area")]
+[node name="AnimatableBody3D" type="AnimatableBody3D" parent="." unique_id=1302244011 node_paths=PackedStringArray("entry_inner_area", "entry_outer_area", "exit_area")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 0)
 script = ExtResource("1_qttsa")
 entry_inner_area = NodePath("EntryInnerFence")
 entry_outer_area = NodePath("EntryOuterFence")
+exit_area = NodePath("../StaticBody3D/ExitArea")
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="AnimatableBody3D" unique_id=1031620653]
 shape = SubResource("BoxShape3D_j8abd")
