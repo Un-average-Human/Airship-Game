@@ -24,10 +24,9 @@ properties/1/spawn = true
 properties/1/replication_mode = 1
 
 [node name="player" type="CharacterBody3D" unique_id=863670502 node_paths=PackedStringArray("neck", "camera", "interact_raycast", "visuals", "multiplayer_sync")]
-process_physics_priority = 1
 collision_layer = 2
 collision_mask = 15
-floor_constant_speed = true
+floor_snap_length = 0.3
 script = ExtResource("1_ldje2")
 neck = NodePath("Neck")
 camera = NodePath("Visuals/VisualsNeck/PlayerCamera")

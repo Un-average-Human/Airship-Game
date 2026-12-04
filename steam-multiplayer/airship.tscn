@@ -5,9 +5,6 @@
 [ext_resource type="Script" uid="uid://c32bammkpp58s" path="res://Classes/Multiplayer/TickInterpolation.gd" id="3_ovxpy"]
 [ext_resource type="PackedScene" uid="uid://co4muawqgfllb" path="res://Game/AirshipParts/Valve.tscn" id="4_w4ouc"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_nc3cx"]
-size = Vector3(4, 7, 15)
-
 [sub_resource type="CylinderMesh" id="CylinderMesh_d5eqk"]
 top_radius = 0.05
 bottom_radius = 0.05
@@ -34,10 +31,13 @@ height = 0.2
 [sub_resource type="CylinderMesh" id="CylinderMesh_nc3cx"]
 height = 0.041015625
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_j8abd"]
-size = Vector3(1, 4, 9)
-
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_w4ouc"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_j8abd"]
 radius = 2.0
@@ -87,22 +87,14 @@ size = Vector3(0.1, 10, 1.5)
 [sub_resource type="BoxShape3D" id="BoxShape3D_lka76"]
 size = Vector3(1, 1.7, 0.6)
 
-[node name="Airship" type="RigidBody3D" unique_id=11995041 node_paths=PackedStringArray("gas_valve", "vent_valve", "rudder", "propeller", "helm", "airship_area")]
+[node name="Airship" type="AnimatableBody3D" unique_id=1286735881 node_paths=PackedStringArray("gas_valve", "vent_valve", "helm")]
+process_physics_priority = -10
 collision_layer = 0
-mass = 1000.0
-angular_damp = 2.0
 script = ExtResource("1_jc30l")
-gas_valve = NodePath("TickInterpolation3D/Visual/gas_valve")
-vent_valve = NodePath("TickInterpolation3D/Visual/vent_valve")
-rudder = NodePath("Rudder")
-propeller = NodePath("Propeller")
-helm = NodePath("TickInterpolation3D/Visual/Helm")
-airship_area = NodePath("storage_area")
+gas_valve = NodePath("Visual/gas_valve")
+vent_valve = NodePath("Visual/vent_valve")
+helm = NodePath("Visual/Helm")
 metadata/_custom_type_script = "uid://b5k04yjwruc21"
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1052367004]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -3.6999998)
-shape = SubResource("BoxShape3D_nc3cx")
 
 [node name="Rudder" type="MeshInstance3D" parent="." unique_id=195814643]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.003585577, 1.9680177, 1.8714143)
@@ -134,18 +126,11 @@ mesh = SubResource("CylinderMesh_nc3cx")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1401018512]
 transform = Transform3D(0.7071068, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, 0.7071068, -9, 6, 9)
-
-[node name="storage_area" type="Area3D" parent="." unique_id=1155092247]
-collision_layer = 0
-collision_mask = 10
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="storage_area" unique_id=671156595]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1012695, -3.7000003)
-shape = SubResource("BoxShape3D_j8abd")
+current = true
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=2073082866]
-process_physics_priority = -1
 replication_config = SubResource("SceneReplicationConfig_w4ouc")
+visibility_update_mode = 1
 
 [node name="TickInterpolation3D" type="Node3D" parent="." unique_id=1191227001 node_paths=PackedStringArray("object_updating", "multiplayer_synchronizer")]
 script = ExtResource("3_ovxpy")
@@ -153,94 +138,94 @@ object_updating = NodePath("..")
 multiplayer_synchronizer = NodePath("../MultiplayerSynchronizer")
 metadata/_custom_type_script = "uid://c32bammkpp58s"
 
-[node name="Visual" type="Node3D" parent="TickInterpolation3D" unique_id=1269661117]
+[node name="Visual" type="Node3D" parent="." unique_id=1269661117]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.0035856962, 0, -1.2035857)
 
-[node name="belt" type="CSGCombiner3D" parent="TickInterpolation3D/Visual" unique_id=281898513]
+[node name="belt" type="CSGCombiner3D" parent="Visual" unique_id=281898513]
 
-[node name="CSGBox3D" type="CSGBox3D" parent="TickInterpolation3D/Visual/belt" unique_id=638174392]
+[node name="CSGBox3D" type="CSGBox3D" parent="Visual/belt" unique_id=638174392]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 5.3718753, 2.7999997, 0)
 size = Vector3(4.4, 0.05, 0.2)
 
-[node name="CSGCylinder3D" type="CSGCylinder3D" parent="TickInterpolation3D/Visual/belt" unique_id=1439529106]
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="Visual/belt" unique_id=1439529106]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 5.3718753, 5, 0)
 radius = 0.1
 height = 0.05
 sides = 32
 
-[node name="CSGCylinder3D2" type="CSGCylinder3D" parent="TickInterpolation3D/Visual/belt" unique_id=329634711]
+[node name="CSGCylinder3D2" type="CSGCylinder3D" parent="Visual/belt" unique_id=329634711]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 5.3718753, 0.6, 0)
 radius = 0.1
 height = 0.05
 sides = 32
 
-[node name="CSGBox3D2" type="CSGBox3D" parent="TickInterpolation3D/Visual/belt" unique_id=323716616]
+[node name="CSGBox3D2" type="CSGBox3D" parent="Visual/belt" unique_id=323716616]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 5.3718753, 2.7999997, 0)
 operation = 2
 size = Vector3(4.4, 0.12133789, 0.1)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="TickInterpolation3D/Visual" unique_id=1039697008]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Visual" unique_id=1039697008]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -2.5, 5, 0)
 mesh = SubResource("CapsuleMesh_j8abd")
 surface_material_override/0 = SubResource("StandardMaterial3D_dpckw")
 
-[node name="MeshInstance3D2" type="MeshInstance3D" parent="TickInterpolation3D/Visual" unique_id=1861201467]
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Visual" unique_id=1861201467]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -2.5, 0.050000105, 0)
 mesh = SubResource("BoxMesh_lka76")
 
-[node name="FrontRightRope" type="MeshInstance3D" parent="TickInterpolation3D/Visual" unique_id=236882191]
+[node name="FrontRightRope" type="MeshInstance3D" parent="Visual" unique_id=236882191]
 transform = Transform3D(0.96592593, -0.25881907, 0, 0.2578342, 0.9622503, -0.087155744, 0.022557564, 0.08418597, 0.9961947, -7.858819, 2.0622504, 0.7841862)
 mesh = SubResource("CylinderMesh_j8abd")
 
-[node name="BackRightRope" type="MeshInstance3D" parent="TickInterpolation3D/Visual" unique_id=908771060]
+[node name="BackRightRope" type="MeshInstance3D" parent="Visual" unique_id=908771060]
 transform = Transform3D(0.96592593, 0.25881907, 0, -0.2578342, 0.9622503, -0.087155744, -0.022557564, 0.08418597, 0.9961947, 2.858819, 2.0622504, 0.78418595)
 mesh = SubResource("CylinderMesh_j8abd")
 
-[node name="BackLeftRope" type="MeshInstance3D" parent="TickInterpolation3D/Visual" unique_id=1325022715]
+[node name="BackLeftRope" type="MeshInstance3D" parent="Visual" unique_id=1325022715]
 transform = Transform3D(0.96592593, 0.25881907, 0, -0.2578342, 0.9622503, 0.087155744, 0.022557564, -0.08418597, 0.9961947, 2.8724675, 2.112994, -0.7886255)
 mesh = SubResource("CylinderMesh_j8abd")
 
-[node name="FrontLeftRope" type="MeshInstance3D" parent="TickInterpolation3D/Visual" unique_id=2145529739]
+[node name="FrontLeftRope" type="MeshInstance3D" parent="Visual" unique_id=2145529739]
 transform = Transform3D(0.96592593, -0.25881907, 0, 0.2578342, 0.9622503, 0.087155744, -0.022557564, -0.08418597, 0.9961947, -7.858819, 2.0622504, -0.7841857)
 mesh = SubResource("CylinderMesh_j8abd")
 
-[node name="MeshInstance3D7" type="MeshInstance3D" parent="TickInterpolation3D/Visual" unique_id=752703954]
+[node name="MeshInstance3D7" type="MeshInstance3D" parent="Visual" unique_id=752703954]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 5, 5, 0)
 mesh = SubResource("CylinderMesh_lka76")
 
-[node name="MeshInstance3D9" type="MeshInstance3D" parent="TickInterpolation3D/Visual" unique_id=1446696232]
+[node name="MeshInstance3D9" type="MeshInstance3D" parent="Visual" unique_id=1446696232]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 3.875, 0.59999996, 0)
 mesh = SubResource("CylinderMesh_xnx5r")
 
-[node name="Boiler" type="CSGCombiner3D" parent="TickInterpolation3D/Visual" unique_id=709788606]
+[node name="Boiler" type="CSGCombiner3D" parent="Visual" unique_id=709788606]
 operation = 2
 
-[node name="CSGMesh3D" type="CSGMesh3D" parent="TickInterpolation3D/Visual/Boiler" unique_id=1456307231]
+[node name="CSGMesh3D" type="CSGMesh3D" parent="Visual/Boiler" unique_id=1456307231]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8000001, 0.5, 0)
 mesh = SubResource("CapsuleMesh_lka76")
 
-[node name="CSGBox3D" type="CSGBox3D" parent="TickInterpolation3D/Visual/Boiler" unique_id=1542129047]
+[node name="CSGBox3D" type="CSGBox3D" parent="Visual/Boiler" unique_id=1542129047]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9534953, -0.25000048, 0)
 operation = 2
 size = Vector3(1.8000001, 0.7, 1.515625)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="TickInterpolation3D/Visual/Boiler" unique_id=887543957]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Visual/Boiler" unique_id=887543957]
 transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, 1.3547363, 0.46477193, 0)
 mesh = SubResource("CylinderMesh_8wd5n")
 
-[node name="MeshInstance3D4" type="MeshInstance3D" parent="TickInterpolation3D/Visual" unique_id=135333839]
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Visual" unique_id=135333839]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.20358574, 2.25, -0.8964144)
 mesh = SubResource("BoxMesh_8wd5n")
 
-[node name="MeshInstance3D5" type="MeshInstance3D" parent="TickInterpolation3D/Visual" unique_id=1471037707]
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="Visual" unique_id=1471037707]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.7035857, 2.25, -0.8964144)
 mesh = SubResource("BoxMesh_8wd5n")
 
-[node name="gas_valve" parent="TickInterpolation3D/Visual" unique_id=826185187 instance=ExtResource("4_w4ouc")]
+[node name="gas_valve" parent="Visual" unique_id=826185187 instance=ExtResource("4_w4ouc")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.20239651, 1, -0.7964143)
 starting_rotation = -720.0
 
-[node name="vent_valve" parent="TickInterpolation3D/Visual" unique_id=1671605330 instance=ExtResource("4_w4ouc")]
+[node name="vent_valve" parent="Visual" unique_id=1671605330 instance=ExtResource("4_w4ouc")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.70239645, 1, -0.7964144)
 is_vent = true
 min_rotation = -1440.0
@@ -248,30 +233,21 @@ max_rotation = 1440.0
 starting_rotation = 1440.0
 crank_sensitivity = 2.5
 
-[node name="Helm" parent="TickInterpolation3D/Visual" unique_id=1175643711 instance=ExtResource("2_w4ouc")]
+[node name="Helm" parent="Visual" unique_id=1175643711 instance=ExtResource("2_w4ouc")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.8484793, 1.1000001, 1.8021092e-07)
 collision_mask = 2
 
-[node name="walkable" type="AnimatableBody3D" parent="." unique_id=1665074140]
-process_physics_priority = -10
-top_level = true
-collision_layer = 4
-collision_mask = 10
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="walkable" unique_id=1568302423]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1568302423]
 transform = Transform3D(1.9106855e-15, -4.371139e-08, -1, -1, -4.371139e-08, 0, -4.371139e-08, 1, -4.371139e-08, 0.0035856962, 5, -1.2035857)
 shape = SubResource("CapsuleShape3D_0eil0")
 
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="walkable" unique_id=1337767876]
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1337767876]
 transform = Transform3D(1.9106855e-15, -4.371139e-08, -1, -1, -4.371139e-08, 0, -4.371139e-08, 1, -4.371139e-08, 0.0035858054, 0.05000006, -3.703586)
 shape = SubResource("BoxShape3D_1fisk")
 
-[node name="CollisionShape3D3" type="CollisionShape3D" parent="walkable" unique_id=481757668]
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=481757668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.55)
 shape = SubResource("BoxShape3D_lka76")
 
-[node name="RemoteTransform3D" type="RemoteTransform3D" parent="." unique_id=1302133398]
-remote_path = NodePath("../walkable")
-
-[editable path="TickInterpolation3D/Visual/gas_valve"]
-[editable path="TickInterpolation3D/Visual/vent_valve"]
+[editable path="Visual/gas_valve"]
+[editable path="Visual/vent_valve"]

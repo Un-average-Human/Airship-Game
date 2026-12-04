@@ -19,7 +19,7 @@ func _physics_process(delta: float) -> void:
 			_enter_ghost_room(body)
 	
 	for body in players_in_area + packages_in_area:
-		if "visuals" in body:
+		if "visuals" in body and body.is_in_group("InGhostRoom"):
 			var visuals = body.visuals
 			var local_pos = ghost_room.to_local(body.global_position)
 			visuals.global_position = to_global(local_pos)
@@ -43,7 +43,10 @@ func _enter_ghost_room(body: Node3D):
 		#manage the player position
 		var local_pos: Vector3 = to_local(body.global_position)
 		var ghost_world_pos: Vector3 = ghost_room.to_global(local_pos)
-		body.global_position = ghost_world_pos
+		if body is Player:
+			body.global_position = ghost_world_pos
+		elif body is Package:
+			body._manage_position(ghost_world_pos)
 
 		#manage visuals
 		var visuals: Node3D = body.visuals
@@ -69,4 +72,8 @@ func _exit_ghost_room(body: Node3D) -> void:
 		
 		var local_pos: Vector3 = ghost_room.to_local(body.global_position)
 		visuals.transform = Transform3D.IDENTITY
-		body.global_position = to_global(local_pos)
+		
+		if body is Player:
+			body.global_position = to_global(local_pos)
+		elif body is Package:
+			body._manage_position(to_global(local_pos))
