@@ -89,7 +89,8 @@ size = Vector3(1, 1.7, 0.6)
 
 [node name="Airship" type="AnimatableBody3D" unique_id=1286735881 node_paths=PackedStringArray("gas_valve", "vent_valve", "helm")]
 process_physics_priority = -10
-collision_layer = 0
+collision_layer = 4
+collision_mask = 9
 script = ExtResource("1_jc30l")
 gas_valve = NodePath("Visual/gas_valve")
 vent_valve = NodePath("Visual/vent_valve")
