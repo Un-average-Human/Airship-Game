@@ -21,8 +21,9 @@ func synchronizer_updated():
 	#take a snap of the current data (aka transform) and saves it to the buffer array
 	var current_transform := object_updating.global_transform
 	
-	current_transform.origin = object_updating.synced_pos
-	current_transform.basis = object_updating.current_platform.global_basis.inverse() * object_updating.global_basis
+	if "current_platform" in object_updating and is_instance_valid(object_updating.current_platform):
+		current_transform.origin = object_updating.synced_pos
+		current_transform.basis = object_updating.current_platform.global_basis.inverse() * object_updating.global_basis
 
 	var data_snapshot: Dictionary = {
 		"time": Time.get_ticks_msec(),
@@ -50,4 +51,5 @@ func _process(_delta: float) -> void:
 		interpolation_factor = clampf(interpolation_factor, 0.0, 1.0)
 		var interpolated_transform: Transform3D = world_state_buffer[0]["transform"].interpolate_with(world_state_buffer[1]["transform"], interpolation_factor)
 		
-		global_transform = object_updating.current_platform.global_transform * interpolated_transform
+		if "current_platform" in object_updating and is_instance_valid(object_updating.current_platform):
+			global_transform = object_updating.current_platform.global_transform * interpolated_transform
