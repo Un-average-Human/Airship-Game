@@ -7,8 +7,11 @@ Actually, I didn't! I was playing a game called <i>Delivery Not Guaranteed</i> o
 
 ## What am I working/will work on as of 20/12/26?
 Fixing plane synchronisation
+<br>
 Adding steering and acceleration to the airship
+<br>
 Finishing the airship model so I can add it to the game
+<br>
 Adding plane deployment system
 
 
