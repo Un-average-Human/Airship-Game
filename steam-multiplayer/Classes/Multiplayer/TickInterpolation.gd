@@ -19,9 +19,14 @@ func _ready() -> void:
 
 func synchronizer_updated():
 	#take a snap of the current data (aka transform) and saves it to the buffer array
+	var current_transform := object_updating.global_transform
+	
+	current_transform.origin = object_updating.synced_pos
+	current_transform.basis = object_updating.current_platform.global_basis.inverse() * object_updating.global_basis
+
 	var data_snapshot: Dictionary = {
 		"time": Time.get_ticks_msec(),
-		"transform": object_updating.global_transform
+		"transform": current_transform
 	}
 	world_state_buffer.append(data_snapshot)
 
@@ -43,4 +48,6 @@ func _process(_delta: float) -> void:
 		
 		#clamp because you can only use 0 to 1 to interpolate, anything after that is extrapolate
 		interpolation_factor = clampf(interpolation_factor, 0.0, 1.0)
-		global_transform = world_state_buffer[0]["transform"].interpolate_with(world_state_buffer[1]["transform"], interpolation_factor)
+		var interpolated_transform: Transform3D = world_state_buffer[0]["transform"].interpolate_with(world_state_buffer[1]["transform"], interpolation_factor)
+		
+		global_transform = object_updating.current_platform.global_transform * interpolated_transform

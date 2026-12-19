@@ -32,12 +32,9 @@ height = 0.2
 height = 0.041015625
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_w4ouc"]
-properties/0/path = NodePath(".:position")
+properties/0/path = NodePath(".:velocity")
 properties/0/spawn = true
 properties/0/replication_mode = 1
-properties/1/path = NodePath(".:rotation")
-properties/1/spawn = true
-properties/1/replication_mode = 1
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_j8abd"]
 radius = 2.0
@@ -131,7 +128,6 @@ current = true
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=2073082866]
 replication_config = SubResource("SceneReplicationConfig_w4ouc")
-visibility_update_mode = 1
 
 [node name="TickInterpolation3D" type="Node3D" parent="." unique_id=1191227001 node_paths=PackedStringArray("object_updating", "multiplayer_synchronizer")]
 script = ExtResource("3_ovxpy")

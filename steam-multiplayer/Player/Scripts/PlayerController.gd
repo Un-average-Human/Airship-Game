@@ -28,7 +28,9 @@ var is_camera_locked: bool = false
 
 var current_speed = walking_speed
 var can_move: bool = true
-var platform_vel: Vector3
+
+var current_platform: Node3D
+@export var synced_pos: Vector3 = Vector3.ZERO
 
 func _enter_tree() -> void:
 	if multiplayer_compatible:
@@ -36,6 +38,10 @@ func _enter_tree() -> void:
 		multiplayer_sync.set_multiplayer_authority(name.to_int())
 
 func _ready() -> void:
+	var ships := get_tree().current_scene.find_children("*", "Airship", true, false)
+	if not ships.is_empty():
+		current_platform = ships[0] as Airship
+
 	if is_multiplayer_authority():
 		camera.make_current()
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -76,6 +82,8 @@ func _rigidbody_interaction():
 
 func _physics_process(delta: float) -> void:
 	if multiplayer_compatible and not is_multiplayer_authority():
+		if is_instance_valid(current_platform):
+			global_position = current_platform.to_global(synced_pos)
 		return
 
 	if not is_on_floor() and can_move:
@@ -99,3 +107,6 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_rigidbody_interaction()
+
+	if is_instance_valid(current_platform):
+		synced_pos = current_platform.to_local(global_position)
