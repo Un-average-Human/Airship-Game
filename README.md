@@ -5,8 +5,8 @@
 ## How did I think of this?
 Actually, I didn't! I was playing a game called <i>Delivery Not Guaranteed</i> on Roblox when I started thinking about ways of improving the gameplay. I landed on making it a co-op game instead with mechanics similar to <i>Dear Passengers</i>. Friends and janky physics always go well right?
 
-## What am I working/will work on as of 20/12/26?
-Fixing plane synchronisation
+## What am I working/will work on as of 21/12/26?
+Fixing plane jitter when moving
 <br>
 Adding steering and acceleration to the airship
 <br>
