@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://b64joqut1orvw" path="res://TESTING/ENetMultiplayer/multiplayer_spawner.gd" id="2_vprvq"]
 [ext_resource type="PackedScene" uid="uid://bxrtwet2knbel" path="res://Player/PlayerController.tscn" id="3_vprvq"]
 [ext_resource type="PackedScene" uid="uid://dmiakkcqld8lm" path="res://TESTING/Packages/TestPackage.tscn" id="5_qg0e5"]
+[ext_resource type="PackedScene" uid="uid://co7u7migct03b" path="res://Game/Planes/H-UG01Plane.scn" id="6_4ivqy"]
 [ext_resource type="PackedScene" uid="uid://x7ltfoi06yml" path="res://Airship.tscn" id="6_t2h2c"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ig7tw"]
@@ -70,6 +71,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -4)
 
 [node name="Package" parent="." unique_id=105087648 instance=ExtResource("5_qg0e5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -6)
+
+[node name="H-UG01_plane" parent="." unique_id=382483973 instance=ExtResource("6_4ivqy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, -3)
 
 [connection signal="pressed" from="server" to="." method="_on_server_pressed"]
 [connection signal="pressed" from="client" to="." method="_on_client_pressed"]

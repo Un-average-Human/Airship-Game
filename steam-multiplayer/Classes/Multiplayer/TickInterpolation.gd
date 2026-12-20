@@ -53,3 +53,5 @@ func _process(_delta: float) -> void:
 		
 		if "current_platform" in object_updating and is_instance_valid(object_updating.current_platform):
 			global_transform = object_updating.current_platform.global_transform * interpolated_transform
+		else:
+			global_transform = interpolated_transform

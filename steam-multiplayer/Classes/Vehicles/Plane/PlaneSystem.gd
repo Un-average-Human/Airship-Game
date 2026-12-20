@@ -15,7 +15,9 @@ class_name Airplane
 @export var propellers: Array[MeshInstance3D]
 @export var tail_wheel: Node3D
 @export var guns: Array[MeshInstance3D]
+
 @export var wheels: Array[VehicleWheel3D]
+@export var wheel_synchronisers: Array[RemoteTransform3D]
 
 @export_subgroup("Propeller Stats")
 @export var max_propeller_rpm: float = 100
@@ -102,20 +104,21 @@ func _manage_authority(driver_id: int):
 	#update synchroniser so it sends data from the correct player
 	set_multiplayer_authority(driver_id)
 	multiplayer_synchronizer.set_multiplayer_authority(driver_id)
+	
+	for synchroniser: RemoteTransform3D in wheel_synchronisers:
+		synchroniser.update_rotation = is_multiplayer_authority()
 
 
 
 func _start_piloting():
 	if player_id == 0:
 		return
-	print(pilot)
-	#print(player_id)
 	if pilot and pilot.has_node("CollisionShape3D"):
 		pilot.get_node("CollisionShape3D").disabled = true
 	pilot.can_move = false
 	pilot.is_camera_locked = true
 	seat_remote_transform.remote_path = pilot.get_path()
-	$Camera3D.make_current()
+	$Camera3D3.make_current()
 
 func _stop_piloting():
 	if pilot.has_node("CollisionShape3D"):
