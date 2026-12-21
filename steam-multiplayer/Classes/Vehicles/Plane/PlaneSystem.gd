@@ -118,7 +118,7 @@ func _start_piloting():
 	pilot.can_move = false
 	pilot.is_camera_locked = true
 	seat_remote_transform.remote_path = pilot.get_path()
-	$Camera3D3.make_current()
+	$Camera3D.make_current()
 
 func _stop_piloting():
 	if pilot.has_node("CollisionShape3D"):
