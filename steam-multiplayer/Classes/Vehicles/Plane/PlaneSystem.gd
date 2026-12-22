@@ -31,6 +31,7 @@ var target_propeller_rpm: float = 0.0
 
 @export_category("Controls")
 
+@export var plane_cam: Camera3D
 @export var MAX_STEER: float = 0.5
 @export var ENGINE_POWER: float = 8000
 
@@ -118,7 +119,7 @@ func _start_piloting():
 	pilot.can_move = false
 	pilot.is_camera_locked = true
 	seat_remote_transform.remote_path = pilot.get_path()
-	$Camera3D.make_current()
+	plane_cam.make_current()
 
 func _stop_piloting():
 	if pilot.has_node("CollisionShape3D"):
