@@ -38,4 +38,4 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	spring_length = target_zoom
 	plane_cam.global_transform = current_cam_target.global_transform
-	#lerp(plane_cam.global_position, current_cam_target.global_position, delta * 20)
+	#move_toward(plane_cam.global_position, current_cam_target.global_position, delta * 20)
