@@ -224,11 +224,11 @@ starting_rotation = -720.0
 
 [node name="vent_valve" parent="Visual" unique_id=1671605330 instance=ExtResource("4_w4ouc")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.70239645, 1, -0.7964144)
-is_vent = true
 min_rotation = -1440.0
 max_rotation = 1440.0
 starting_rotation = 1440.0
 crank_sensitivity = 2.5
+is_vent = true
 
 [node name="Helm" parent="Visual" unique_id=1175643711 instance=ExtResource("2_w4ouc")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.8484793, 1.1000001, 1.8021092e-07)

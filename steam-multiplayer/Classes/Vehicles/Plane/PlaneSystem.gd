@@ -244,7 +244,7 @@ func _controls(delta: float) -> void:
 		if linear_velocity.length() > max_speed:
 			linear_velocity = linear_velocity.limit_length(max_speed)
 		
-		#DRAG
+	#DRAG
 	drag_factor = move_toward(drag_factor, DRAG_STRENGTH, (DRAG_STRENGTH / DRAG_FACTOR_TIME) * delta)
 	var speed_factor: float = remap(linear_velocity.length(), 0.0, max_speed, 0.0, 1.0)
 	var complete_drag_factor: float = mass * drag_factor * speed_factor

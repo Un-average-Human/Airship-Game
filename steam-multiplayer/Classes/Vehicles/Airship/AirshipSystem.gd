@@ -6,6 +6,10 @@ class_name Airship
 @export_group("Physical Parts")
 #region Airship Parts
 @export_subgroup("Airship Parts")
+## Throttle lever speeds up or slows down the airship. There is no fine control over it as it is split
+## into 9 set speeds.
+@export var throttle: Valve
+
 ## The gas valve allows the player to control the airship's ascension, but it'll be a slow process.
 @export var gas_valve: Valve
 ## The vent valve only allows the player to decrease, and once gas is vented you cannot get it back.
@@ -33,10 +37,10 @@ class_name Airship
 #endregion
 #region Capacity Stats
 @export_subgroup("Capacity")
-##Maximum capacity in kilograms the airship can lift.
+## Maximum capacity in kilograms the airship can lift.
 @export var max_capacity: float = 500
-##The extra lift allows for the airship to lift when the current capacity matches the maximum capacity, since
-##by then the airship velocity won't be enough to overcome gravity.
+## The extra lift allows for the airship to lift when the current capacity matches the maximum capacity, since
+## by then the airship velocity won't be enough to overcome gravity.
 @export var lift_grace: float = 50
 #endregion
 #region Speed Stats
@@ -84,6 +88,8 @@ func _physics_manager(delta: float) -> void:
 	if collision:
 		velocity = velocity.slide(collision.get_normal())
 
+
+
 func _lift_manager() -> void:
 	current_adjustable_lift = vent_valve.value * adjustable_lift
 	current_lift = min_lift_force + (gas_valve.value * current_adjustable_lift)
@@ -91,8 +97,11 @@ func _lift_manager() -> void:
 	var weight_multi: float = max_upwards_thrust / max_capacity
 	var cargo_force: float = (current_capacity * weight_multi) * 9.8
 	
-	var total_lift = current_lift - cargo_force \
+	var total_lift = current_lift - cargo_force + lift_grace \
 	if current_capacity <= max_capacity \
 	else current_lift - cargo_force
 	
 	gravity_force = Vector3.DOWN * ((mass * 9.8) - total_lift)
+
+func _speed_manager():
+	pass

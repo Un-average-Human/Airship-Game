@@ -2,17 +2,25 @@
 extends StaticBody3D
 class_name Valve
 
-@export_subgroup("Nodes")
+@export_group("Nodes")
 @export var hand_pos: Marker3D
 @export var valve_mesh: Node3D
 
-@export_subgroup("Stats")
-@export var is_vent: bool = false
+@export_group("Stats")
+@export_subgroup("Basics")
 @export var min_rotation: float = -720
 @export var max_rotation: float = 720
 @export var starting_rotation: float
 @export var crank_sensitivity: float = 5.0
 
+@export_subgroup("Valve Type")
+@export var is_vent: bool = false
+@export var is_snap: bool = false
+
+@export_subgroup("Snap")
+@export var snap_steps: int = 9
+
+var raw_value: float
 var value: float
 var sensitivity_multiplier: float = 0.00001
 
@@ -23,7 +31,8 @@ var virtual_mouse_pos: Vector2 = Vector2.ZERO
 func _ready() -> void:
 	valve_mesh.rotation.z = deg_to_rad(starting_rotation)
 	if is_vent:
-		value = 1.0
+		raw_value = 1.0
+		value = _snap(raw_value)
 
 func execute(player_interacting: Player) -> void:
 	if player != null:
@@ -70,14 +79,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif virtual_mouse_pos.length() < 50.0:
 			virtual_mouse_pos = virtual_mouse_pos.normalized() * 50.0
 		
+		var rot_range: float = deg_to_rad(max_rotation - min_rotation)
+		var delta_val = (change * (crank_sensitivity * sensitivity_multiplier)) / rot_range
+		
 		if is_vent:
-			valve_mesh.rotation.z = clamp(valve_mesh.rotation.z + (change * (crank_sensitivity * sensitivity_multiplier)), deg_to_rad(min_rotation), deg_to_rad(max_rotation))
-			var current_frame_value = clamp(remap(valve_mesh.rotation.z, deg_to_rad(max_rotation), deg_to_rad(min_rotation), 1.0, 0.0), 0.0, 1.0)
-			value = min(value, current_frame_value)
-			#print(value)
+			raw_value = clamp(min(raw_value, raw_value + delta_val), 0.0, 1.0)
 		else:
-			valve_mesh.rotation.z = clamp(valve_mesh.rotation.z + (change * (crank_sensitivity * sensitivity_multiplier)), deg_to_rad(min_rotation), deg_to_rad(max_rotation))
-			value = clamp(remap(valve_mesh.rotation.z, deg_to_rad(min_rotation), deg_to_rad(max_rotation), 0.0, 1.0), 0.0, 1.0)
+			raw_value = clamp(raw_value + delta_val, 0.0, 1.0)
+		
+		value = _snap(raw_value)
+		valve_mesh.rotation.z = deg_to_rad(min_rotation) + (value * (deg_to_rad(max_rotation) - deg_to_rad(min_rotation)))
 		
 		_sync_valve.rpc(valve_mesh.rotation.z, value)
 	
@@ -88,3 +99,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _sync_valve(rot_z: float, new_val: float) -> void:
 	valve_mesh.rotation.z = rot_z
 	value = new_val
+
+func _snap(val: float) -> float:
+	if not is_snap:
+		return val
+	else:
+		var snapped_val: float = snappedf(val, 1.0 / snap_steps)
+		return snapped_val
