@@ -221,6 +221,8 @@ mesh = SubResource("BoxMesh_8wd5n")
 [node name="gas_valve" parent="Visual" unique_id=826185187 instance=ExtResource("4_w4ouc")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.20239651, 1, -0.7964143)
 starting_rotation = -720.0
+crank_sensitivity = 2.5
+is_snap = true
 
 [node name="vent_valve" parent="Visual" unique_id=1671605330 instance=ExtResource("4_w4ouc")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.70239645, 1, -0.7964144)
