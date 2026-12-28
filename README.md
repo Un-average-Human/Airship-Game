@@ -20,17 +20,25 @@ Adding plane deployment system
 
 ## How to test it?
 ​WASD to move
+<br>
 LMB to interact
-spin mouse in a circle to move valve (front most valve is gas and back most valve is vent (venting makes you lose your gas FOREVER)
-A and D to steer airship once interacting with the helm
+<br>
+spin mouse in a circle to move valve (front most valve is throttle, gas is the one in front of the rear most and rear most valve is vent (venting makes you lose your gas FOREVER)
+<br>
+<s>A and D to steer airship once interacting with the helm</s> haven't added that functionality yet
+<br>
 hold LMB to drag package
-
+<br><br>
 K to move airship and turn plane engine on
+<br>
 A and D to roll plane
+<br>
 W and S to pitch plane
+<br>
 Q and E to yaw
+<br>
 V to toggle first/third person camera
-
+<br><br>
 MULTIPLAYER IS EXCLUSIVE TO STEAM! to play with others the host must click the host button and invite other players ALREADY IN THE GAME (in the menu screen, not hosting)
-
+<br><br>
 ONLY RUN THE EXE! No other files (you can run the debug version ig)
