@@ -44,6 +44,15 @@ class_name Airship
 @export var lift_grace: float = 50
 #endregion
 #region Speed Stats
+## Speed when the telegraph goes into the OVERDRIVE wedge. Consumes more fuel and (Still in progress, wont
+## be finished for a while).
+@export var overdrive_speed: float
+## Full speed in kilometers per hour. This will be applied for reverse as well.
+@export var full_speed: float
+## Half speed is calculated by using a multiplier to get a percentage off of the max speed.
+@export var half_speed: float
+## Slow speed is calculated by using a multiplier to get a percentage off of the max speed.
+@export var slow_speed: float
 
 #endregion
 
@@ -81,7 +90,7 @@ func _physics_process(delta: float) -> void:
 
 func _physics_manager(delta: float) -> void:
 	velocity += (gravity_force / mass) * delta
-	velocity *= max(0.0, 1.0 - air_resistance * delta)
+	velocity.y *= max(0.0, 1.0 - air_resistance * delta)
 	
 	#deals with movement and collisions
 	var collision := move_and_collide(velocity * delta)
