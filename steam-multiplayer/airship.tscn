@@ -229,6 +229,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.7
 min_rotation = -120.0
 max_rotation = 150.0
 crank_sensitivity = 1.0
+smoothing = 35.0
 stepped_valve = true
 
 [node name="vent_valve" parent="Visual" unique_id=1671605330 instance=ExtResource("4_w4ouc")]

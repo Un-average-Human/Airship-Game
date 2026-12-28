@@ -78,6 +78,7 @@ var speed_dict: Dictionary[int, float] = {
 #region Non-export Variables
 @export var velocity: Vector3 = Vector3.ZERO
 var gravity_force: Vector3 = Vector3.ZERO
+var speed_force: float = 0.0
 
 var adjustable_lift: float = 0.0
 var current_adjustable_lift: float = 0
@@ -85,6 +86,11 @@ var current_lift: float = min_lift_force
 var max_upwards_thrust: float = 0
 
 var current_capacity: float
+
+
+
+const KPH_TO_MS_MULTI: float = 3.6
+const GRAVITY: float = 9.8
 #endregion
 
 
@@ -95,13 +101,14 @@ func _ready() -> void:
 	print(max_upwards_thrust)
 
 func _physics_process(delta: float) -> void:
-	_speed_manager()
+	_speed_manager(delta)
 	_lift_manager()
 	_physics_manager(delta)
 
 func _physics_manager(delta: float) -> void:
 	velocity += (gravity_force / mass) * delta
-	velocity.y *= max(0.0, 1.0 - air_resistance * delta)
+	velocity.z = -speed_force
+	velocity *= max(0.0, 1.0 - air_resistance * delta)
 	
 	#deals with movement and collisions
 	var collision := move_and_collide(velocity * delta)
@@ -115,16 +122,17 @@ func _lift_manager() -> void:
 	current_lift = min_lift_force + (gas_valve.value * current_adjustable_lift)
 	
 	var weight_multi: float = max_upwards_thrust / max_capacity
-	var cargo_force: float = (current_capacity * weight_multi) * 9.8
+	var cargo_force: float = (current_capacity * weight_multi) * GRAVITY
 	
 	var total_lift = current_lift - cargo_force + lift_grace \
 	if current_capacity <= max_capacity \
 	else current_lift - cargo_force
 	
-	gravity_force = Vector3.DOWN * ((mass * 9.8) - total_lift)
+	gravity_force = Vector3.DOWN * ((mass * GRAVITY) - total_lift)
 
-func _speed_manager():
+func _speed_manager(delta: float):
+	#gets wat notch the telegraph is currently sitting on and sets the speed based on said notch
 	var notch: int = roundi(throttle.value * (throttle.snap_steps - 1)) + 1
 	var target_speed_kmh: float = speed_dict.get(notch)
 	
-	print(target_speed_kmh)
+	speed_force = lerp(speed_force, target_speed_kmh / KPH_TO_MS_MULTI, delta / 2)
