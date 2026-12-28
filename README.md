@@ -5,10 +5,13 @@
 ## How did I think of this?
 Actually, I didn't! I was playing a game called <i>Delivery Not Guaranteed</i> on Roblox when I started thinking about ways of improving the gameplay. I landed on making it a co-op game instead with mechanics similar to <i>Dear Passengers</i>. Friends and janky physics always go well right?
 
-## What am I working/will work on as of 21/12/26?
-Fixing plane jitter when moving
+## What am I working/will work on as of 29/12/26?
+<s>Adding third person camera to plane</s>
+<s>Fixing plane jitter when moving</s>
 <br>
-Adding steering and acceleration to the airship
+Adding steering to airship
+<br>
+<s>Adding acceleration to the </s>
 <br>
 Finishing the airship model so I can add it to the game
 <br>
@@ -26,7 +29,7 @@ K to move airship and turn plane engine on
 A and D to roll plane
 W and S to pitch plane
 Q and E to yaw
-you wont get on the plane, i havent added that functionality yet so youll move with the inputs you use for the plane
+V to toggle first/third person camera
 
 MULTIPLAYER IS EXCLUSIVE TO STEAM! to play with others the host must click the host button and invite other players ALREADY IN THE GAME (in the menu screen, not hosting)
 
