@@ -21,7 +21,7 @@ class_name Valve
 @export var stepped_valve: bool = false
 
 @export_subgroup("Stepped Valve")
-@export var snap_steps: int = 12
+@export var snap_steps: int = 8
 @export var step_threshold: float = 0.5
 
 var value: float
@@ -115,7 +115,7 @@ func _update_value() -> void:
 
 	elif stepped_valve:
 		var drag_value = clamp(remap(drag_rotation, deg_to_rad(min_rotation), deg_to_rad(max_rotation), 0.0, 1.0), 0.0, 1.0)
-		var step_size = 1.0 / snap_steps
+		var step_size = 1.0 / (snap_steps - 1)
 		if abs(drag_value - value) >= step_size * step_threshold:
 			value = snappedf(drag_value, step_size)
 			drag_rotation = deg_to_rad(min_rotation) + (value * deg_to_rad(max_rotation - min_rotation))

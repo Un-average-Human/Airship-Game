@@ -46,13 +46,23 @@ class_name Airship
 #region Speed Stats
 ## Speed when the telegraph goes into the OVERDRIVE wedge. Consumes more fuel and (Still in progress, wont
 ## be finished for a while).
-@export var overdrive_speed: float
+@export var overdrive_speed: float = 100.0
 ## Full speed in kilometers per hour. This will be applied for reverse as well.
-@export var full_speed: float
+@export var full_speed: float = 80.0
 ## Half speed is calculated by using a multiplier to get a percentage off of the max speed.
-@export var half_speed: float
+@export var half_speed: float = 42.5
 ## Slow speed is calculated by using a multiplier to get a percentage off of the max speed.
-@export var slow_speed: float
+@export var slow_speed: float = 10.0
+
+var speed_dict: Dictionary[int, float] = {
+	1 : -full_speed,
+	2 : -half_speed,
+	3 : -slow_speed,
+	4 : 0.0,
+	5 : slow_speed,
+	6 : half_speed,
+	7 : full_speed,
+	8 : overdrive_speed}
 
 #endregion
 
@@ -85,6 +95,7 @@ func _ready() -> void:
 	print(max_upwards_thrust)
 
 func _physics_process(delta: float) -> void:
+	_speed_manager()
 	_lift_manager()
 	_physics_manager(delta)
 
@@ -113,4 +124,7 @@ func _lift_manager() -> void:
 	gravity_force = Vector3.DOWN * ((mass * 9.8) - total_lift)
 
 func _speed_manager():
-	pass
+	var notch: int = roundi(throttle.value * (throttle.snap_steps - 1)) + 1
+	var target_speed_kmh: float = speed_dict.get(notch)
+	
+	print(target_speed_kmh)
