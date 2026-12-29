@@ -53,28 +53,13 @@ class_name Airship
 @export var half_speed: float = 42.5
 ## Slow speed is calculated by using a multiplier to get a percentage off of the max speed.
 @export var slow_speed: float = 10.0
-
-var speed_dict: Dictionary[int, float] = {
-	1 : -full_speed,
-	2 : -half_speed,
-	3 : -slow_speed,
-	4 : 0.0,
-	5 : slow_speed,
-	6 : half_speed,
-	7 : full_speed,
-	8 : overdrive_speed}
-
 #endregion
 
-
-
-@export_group("Physics")
-#region Physics
-##Air resistance prevents the airship from just shooting into the sky.
-@export var air_resistance: float = 0.5
-#endregion
 #region Non-export Variables
 var speed_force: float = 0.0
+var current_speed: float = 0.0
+var smoothed_target_speed: float = 0.0
+var speed_dict: Dictionary[int, float]
 
 var adjustable_lift: float = 0.0
 var current_adjustable_lift: float = 0
@@ -92,6 +77,17 @@ const GRAVITY: float = 9.8
 
 
 func _ready() -> void:
+	speed_dict = {
+	1 : -full_speed,
+	2 : -half_speed,
+	3 : -slow_speed,
+	4 : 0.0,
+	5 : slow_speed,
+	6 : half_speed,
+	7 : full_speed,
+	8 : overdrive_speed
+	}
+	
 	max_upwards_thrust = (max_lift_force - (mass * 9.8)) / 9.8
 	adjustable_lift = max_lift_force - min_lift_force
 	print(max_upwards_thrust)
@@ -113,16 +109,17 @@ func _lift_manager() -> void:
 	if current_capacity <= max_capacity \
 	else current_lift - cargo_force
 	
-	print("wheres the lift")
 	apply_central_force(Vector3.UP * total_lift)
 
 func _speed_manager(delta: float) -> void:
 	#gets wat notch the telegraph is currently sitting on and sets the speed based on said notch
 	var notch: int = roundi(throttle.value * (throttle.snap_steps - 1)) + 1
 	var target_speed_kmh: float = speed_dict.get(notch)
+	var target_speed_ms: float = target_speed_kmh / KPH_TO_MS_MULTI
 	
-	speed_force = lerp(speed_force, target_speed_kmh / KPH_TO_MS_MULTI, delta / 2)
-	linear_velocity.z = -speed_force
+	current_speed = linear_velocity.dot(-global_transform.basis.z)
+	apply_central_force(-global_transform.basis.z * (target_speed_ms - current_speed) * mass)
+	print((target_speed_ms - current_speed) * mass)
 
 func _steering_manager() -> void:
 	pass
