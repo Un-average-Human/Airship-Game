@@ -44,6 +44,7 @@ class_name Airship
 @export var lift_grace: float = 50
 #endregion
 #region Speed Stats
+@export_subgroup("Speed")
 ## Speed when the telegraph goes into the OVERDRIVE wedge. Consumes more fuel and (Still in progress, wont
 ## be finished for a while).
 @export var overdrive_speed: float = 100.0
@@ -58,6 +59,23 @@ class_name Airship
 
 @export var engine_responsiveness: float = 2.0
 #endregion
+#region Steering
+@export_subgroup("Steering")
+## Force that turns the airship left and right. It is multiplied by mass automatically so keep it low.
+@export var yaw_torque: float = 5
+
+## Angle to which the airship will bank towards.
+@export var target_bank_angle: float = 15.0
+## How many degrees the airship will bank when turning.
+@export var bank_angle: float
+## Controls how aggressively the aircraft rolls into the bank.
+@export var roll_stiffness: float = 50.0
+## Damping stops the airship from rotating past the target angle.
+@export var damping: float = 0.2
+## Controls how aggressively the aircraft pitches back to 0 degrees.
+@export var pitch_stiffness: float = 200.0 
+#endregion
+
 
 #region Non-export Variables
 var speed_force: float = 0.0
@@ -97,6 +115,7 @@ func _ready() -> void:
 	print(max_upwards_thrust)
 
 func _physics_process(delta: float) -> void:
+	_steering_manager()
 	_speed_manager(delta)
 	_lift_manager()
 
@@ -128,4 +147,16 @@ func _speed_manager(delta: float) -> void:
 	apply_central_force(-global_transform.basis.z * speed_err * mass * engine_responsiveness)
 
 func _steering_manager() -> void:
-	pass
+	#simple thingmajig for the yaw
+	apply_torque(global_transform.basis.y * (yaw_torque * helm.value) * mass)
+	
+	#banking
+	var bank_angle_diff: float = angle_difference(rotation.z, deg_to_rad(target_bank_angle * helm.value))
+	var bank_torque: float = (bank_angle_diff * roll_stiffness) - (angular_velocity.z * damping)
+	
+	apply_torque(global_transform.basis.z * bank_torque * mass)
+	
+	var balance_angle_diff: float = angle_difference(rotation.x, deg_to_rad(0))
+	var balance_torque: float = (balance_angle_diff * pitch_stiffness) - (angular_velocity.x * damping)
+	
+	apply_torque(global_transform.basis.x * balance_torque * mass)
