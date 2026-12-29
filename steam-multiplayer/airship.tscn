@@ -32,9 +32,6 @@ height = 0.2
 height = 0.041015625
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_w4ouc"]
-properties/0/path = NodePath(".:velocity")
-properties/0/spawn = true
-properties/0/replication_mode = 1
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_j8abd"]
 radius = 2.0
@@ -84,16 +81,16 @@ size = Vector3(0.1, 10, 1.5)
 [sub_resource type="BoxShape3D" id="BoxShape3D_lka76"]
 size = Vector3(1, 1.7, 0.6)
 
-[node name="Airship" type="AnimatableBody3D" unique_id=1286735881 node_paths=PackedStringArray("throttle", "gas_valve", "vent_valve", "helm")]
+[node name="Airship" type="RigidBody3D" unique_id=921663628 node_paths=PackedStringArray("throttle", "gas_valve", "vent_valve", "helm")]
 process_physics_priority = -10
 collision_layer = 4
 collision_mask = 9
+mass = 1000.0
 script = ExtResource("1_jc30l")
 throttle = NodePath("Visual/throttle_valve")
 gas_valve = NodePath("Visual/gas_valve")
 vent_valve = NodePath("Visual/vent_valve")
 helm = NodePath("Visual/Helm")
-metadata/_custom_type_script = "uid://b5k04yjwruc21"
 
 [node name="Rudder" type="MeshInstance3D" parent="." unique_id=195814643]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.003585577, 1.9680177, 1.8714143)
@@ -132,7 +129,7 @@ replication_config = SubResource("SceneReplicationConfig_w4ouc")
 
 [node name="TickInterpolation3D" type="Node3D" parent="." unique_id=1191227001 node_paths=PackedStringArray("object_updating", "multiplayer_synchronizer")]
 script = ExtResource("3_ovxpy")
-object_updating = NodePath("..")
+object_updating = NodePath("")
 multiplayer_synchronizer = NodePath("../MultiplayerSynchronizer")
 metadata/_custom_type_script = "uid://c32bammkpp58s"
 

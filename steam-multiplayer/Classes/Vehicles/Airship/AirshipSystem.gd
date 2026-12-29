@@ -1,6 +1,6 @@
 @icon("uid://dkaeqim7alm7m")
 
-extends AnimatableBody3D
+extends RigidBody3D
 class_name Airship
 
 @export_group("Physical Parts")
@@ -70,14 +70,10 @@ var speed_dict: Dictionary[int, float] = {
 
 @export_group("Physics")
 #region Physics
-##Airship's mass in kilograms.
-@export var mass: float = 1000
 ##Air resistance prevents the airship from just shooting into the sky.
 @export var air_resistance: float = 0.5
 #endregion
 #region Non-export Variables
-@export var velocity: Vector3 = Vector3.ZERO
-var gravity_force: Vector3 = Vector3.ZERO
 var speed_force: float = 0.0
 
 var adjustable_lift: float = 0.0
@@ -103,17 +99,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_speed_manager(delta)
 	_lift_manager()
-	_physics_manager(delta)
-
-func _physics_manager(delta: float) -> void:
-	velocity += (gravity_force / mass) * delta
-	velocity.z = -speed_force
-	velocity *= max(0.0, 1.0 - air_resistance * delta)
-	
-	#deals with movement and collisions
-	var collision := move_and_collide(velocity * delta)
-	if collision:
-		velocity = velocity.slide(collision.get_normal())
 
 
 
@@ -124,15 +109,20 @@ func _lift_manager() -> void:
 	var weight_multi: float = max_upwards_thrust / max_capacity
 	var cargo_force: float = (current_capacity * weight_multi) * GRAVITY
 	
-	var total_lift = current_lift - cargo_force + lift_grace \
+	var total_lift = (lift_grace + current_lift) - cargo_force \
 	if current_capacity <= max_capacity \
 	else current_lift - cargo_force
 	
-	gravity_force = Vector3.DOWN * ((mass * GRAVITY) - total_lift)
+	print("wheres the lift")
+	apply_central_force(Vector3.UP * total_lift)
 
-func _speed_manager(delta: float):
+func _speed_manager(delta: float) -> void:
 	#gets wat notch the telegraph is currently sitting on and sets the speed based on said notch
 	var notch: int = roundi(throttle.value * (throttle.snap_steps - 1)) + 1
 	var target_speed_kmh: float = speed_dict.get(notch)
 	
 	speed_force = lerp(speed_force, target_speed_kmh / KPH_TO_MS_MULTI, delta / 2)
+	linear_velocity.z = -speed_force
+
+func _steering_manager() -> void:
+	pass
