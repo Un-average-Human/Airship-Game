@@ -7,8 +7,8 @@ class_name Airplane
 @export_subgroup("Aerodynamic Components")
 @export var angle: float = 30
 @export var elevators: MeshInstance3D
-@export var right_aileron: MeshInstance3D
-@export var left_aileron: MeshInstance3D
+@export var right_aileron: Array[MeshInstance3D]
+@export var left_aileron: Array[MeshInstance3D]
 @export var rudder: MeshInstance3D
 
 @export_subgroup("Mechanical Components")
@@ -89,6 +89,7 @@ var is_grounded: bool = true
 
 
 func execute(player: Player):
+	get_viewport().set_input_as_handled()
 	_manage_authority.rpc(int(player.name))
 	if pilot and pilot == player:
 		_stop_piloting()
@@ -142,15 +143,21 @@ func _unhandled_input(_event: InputEvent) -> void:
 		
 	if Input.is_action_just_pressed("start_engine"):
 		is_engine_on = !is_engine_on
+	
+	if Input.is_action_just_pressed("interact") and player_id != 0 and pilot:
+		execute(pilot)
 
 
 
 func _physics_process(delta: float) -> void:
 	##VISUALS
-	elevators.rotation.x = lerp(elevators.rotation.x, pitch_input * deg_to_rad(-angle), delta * 5)
+	elevators.rotation.x = lerp(elevators.rotation.x, pitch_input * deg_to_rad(angle), delta * 5)
 	
-	left_aileron.rotation.x = lerp(left_aileron.rotation.x, roll_input * deg_to_rad(angle), delta * 5)
-	right_aileron.rotation.x = -left_aileron.rotation.x
+	for aileron: MeshInstance3D in left_aileron:
+		aileron.rotation.x = lerp(aileron.rotation.x, roll_input * deg_to_rad(angle), delta * 5)
+		
+	for aileron: MeshInstance3D in right_aileron:
+		aileron.rotation.x = lerp(aileron.rotation.x, roll_input * deg_to_rad(-angle), delta * 5)
 	
 	rudder.rotation.y = lerp(rudder.rotation.y, yaw_input * deg_to_rad(-angle), delta * 5)
 	
