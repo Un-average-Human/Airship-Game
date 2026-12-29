@@ -53,6 +53,10 @@ class_name Airship
 @export var half_speed: float = 42.5
 ## Slow speed is calculated by using a multiplier to get a percentage off of the max speed.
 @export var slow_speed: float = 10.0
+
+@export var engine_accel: float = 5.0
+
+@export var engine_responsiveness: float = 2.0
 #endregion
 
 #region Non-export Variables
@@ -117,9 +121,11 @@ func _speed_manager(delta: float) -> void:
 	var target_speed_kmh: float = speed_dict.get(notch)
 	var target_speed_ms: float = target_speed_kmh / KPH_TO_MS_MULTI
 	
+	smoothed_target_speed = move_toward(smoothed_target_speed, target_speed_ms, engine_accel * delta)
 	current_speed = linear_velocity.dot(-global_transform.basis.z)
-	apply_central_force(-global_transform.basis.z * (target_speed_ms - current_speed) * mass)
-	print((target_speed_ms - current_speed) * mass)
+	var speed_err = smoothed_target_speed - current_speed
+	
+	apply_central_force(-global_transform.basis.z * speed_err * mass * engine_responsiveness)
 
 func _steering_manager() -> void:
 	pass
