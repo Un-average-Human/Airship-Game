@@ -45,15 +45,15 @@ class_name Airship
 @export_subgroup("Speed")
 ## Speed when the telegraph goes into the OVERDRIVE wedge. Consumes more fuel and (Still in progress, wont
 ## be finished for a while).
-@export var overdrive_speed: float = 100.0
+@export var overdrive_speed: float = 60.0
 ## Full speed in kilometers per hour. This will be applied for reverse as well.
-@export var full_speed: float = 80.0
+@export var full_speed: float = 40.0
 ## Half speed is calculated by using a multiplier to get a percentage off of the max speed.
-@export var half_speed: float = 42.5
+@export var half_speed: float = 20.0
 ## Slow speed is calculated by using a multiplier to get a percentage off of the max speed.
 @export var slow_speed: float = 10.0
 ## How many seconds it takes to accelerate from 0 to full speed.
-@export var secs_to_full_speed: float = 10.0
+@export var secs_to_full_speed: float = 6.0
 ## How much the airship lags behind the actual speed (2.0 is the equivalent to 0.5 seconds).
 @export var engine_responsiveness: float = 2.0
 #endregion
@@ -72,6 +72,7 @@ class_name Airship
 @export var roll_damping: float = 0.2
 #endregion
 #region Pitch Stats
+@export_subgroup("Pitch")
 ## Maximum pitching angle for the airship.
 @export var max_pitch_angle: float = 10.0
 ## Controls how aggressively the aircraft pitches back to 0 degrees.
@@ -79,6 +80,13 @@ class_name Airship
 ## Damping stops the airship from pitching past the target angle.
 @export var pitch_damping: float = 1.0
 #endregion
+#region Drag Stats
+@export_subgroup("Drag")
+## Stops sideways and vertical sliding when turning.
+@export var drag_strength: float = 5
+#endregion
+
+
 
 #region Non-export Variables
 var engine_accel: float = 5.0
@@ -125,6 +133,7 @@ func _physics_process(delta: float) -> void:
 	_steering_manager()
 	_speed_manager(delta)
 	_lift_manager()
+	_drag_manager()
 
 
 
@@ -171,3 +180,9 @@ func _pitch_manager() -> void:
 	var pitch_torque: float = (pitch_angle_diff * pitch_stiffness) - (angular_velocity.x * pitch_damping)
 	
 	apply_torque(global_transform.basis.x * pitch_torque * mass)
+
+func _drag_manager() -> void:
+	var speed_factor: float = remap(abs(current_speed), 0.0, full_speed / KPH_TO_MS_MULTI, 0.0, 1.0)
+	var complete_drag_factor: float = mass * drag_strength * speed_factor
+	apply_central_force(-global_transform.basis.y * linear_velocity.dot(global_transform.basis.y) * complete_drag_factor)
+	apply_central_force(-global_transform.basis.x * linear_velocity.dot(global_transform.basis.x) * complete_drag_factor)
