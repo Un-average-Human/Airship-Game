@@ -17,11 +17,9 @@ class_name Airship
 
 ## The helm allows the player to steer the airship.
 @export var helm: Helm
-## The helm angle dictates how far the helm can rotate left and right before being locked.
-@export var helm_angle: float = 360
+## The elevator wheel allows the player pitch the airship up and down.
+@export var elevator_wheel: Helm
 #endregion
-
-
 
 @export_group("Stats")
 #region Lift Stats
@@ -54,12 +52,12 @@ class_name Airship
 @export var half_speed: float = 42.5
 ## Slow speed is calculated by using a multiplier to get a percentage off of the max speed.
 @export var slow_speed: float = 10.0
-
-@export var engine_accel: float = 5.0
-
+## How many seconds it takes to accelerate from 0 to full speed.
+@export var secs_to_full_speed: float = 6.0
+## How much the airship lags behind the actual speed (2.0 is the equivalent to 0.5 seconds).
 @export var engine_responsiveness: float = 2.0
 #endregion
-#region Steering
+#region Steering Stats
 @export_subgroup("Steering")
 ## Force that turns the airship left and right. It is multiplied by mass automatically so keep it low.
 @export var yaw_torque: float = 5
@@ -71,13 +69,21 @@ class_name Airship
 ## Controls how aggressively the aircraft rolls into the bank.
 @export var roll_stiffness: float = 50.0
 ## Damping stops the airship from rotating past the target angle.
-@export var damping: float = 0.2
+@export var roll_damping: float = 0.2
+#endregion
+#region Pitch Stats
+## Force that pitches the airship up and down. It is multiplied by mass automatically so keep it low.
+@export var pitch_torque: float = 10.0
+## Maximum pitching angle for the airship.
+@export var max_pitch_angle: float = 25.0
 ## Controls how aggressively the aircraft pitches back to 0 degrees.
-@export var pitch_stiffness: float = 200.0 
+@export var pitch_stiffness: float = 200.0
+## Damping stops the airship from pitching past the target angle.
+@export var pitch_damping: float = 0.8
 #endregion
 
-
 #region Non-export Variables
+var engine_accel: float = 5.0
 var speed_force: float = 0.0
 var current_speed: float = 0.0
 var smoothed_target_speed: float = 0.0
@@ -110,11 +116,14 @@ func _ready() -> void:
 	8 : overdrive_speed
 	}
 	
+	var max_speed_ms: float = full_speed / KPH_TO_MS_MULTI
+	engine_accel = max_speed_ms / maxf(secs_to_full_speed, 0.01)
+	
 	max_upwards_thrust = (max_lift_force - (mass * 9.8)) / 9.8
 	adjustable_lift = max_lift_force - min_lift_force
-	print(max_upwards_thrust)
 
 func _physics_process(delta: float) -> void:
+	#_pitch_manager()
 	_steering_manager()
 	_speed_manager(delta)
 	_lift_manager()
@@ -152,11 +161,12 @@ func _steering_manager() -> void:
 	
 	#banking
 	var bank_angle_diff: float = angle_difference(rotation.z, deg_to_rad(target_bank_angle * helm.value))
-	var bank_torque: float = (bank_angle_diff * roll_stiffness) - (angular_velocity.z * damping)
+	var bank_torque: float = (bank_angle_diff * roll_stiffness) - (angular_velocity.z * roll_damping)
 	
 	apply_torque(global_transform.basis.z * bank_torque * mass)
+
+func _pitch_manager() -> void:
+	var pitch_angle_diff: float = angle_difference(rotation.x, deg_to_rad(0))
+	var pitch_torque: float = (pitch_angle_diff * pitch_stiffness) - (angular_velocity.x * pitch_damping)
 	
-	var balance_angle_diff: float = angle_difference(rotation.x, deg_to_rad(0))
-	var balance_torque: float = (balance_angle_diff * pitch_stiffness) - (angular_velocity.x * damping)
-	
-	apply_torque(global_transform.basis.x * balance_torque * mass)
+	apply_torque(global_transform.basis.x * pitch_torque * mass)

@@ -242,6 +242,10 @@ crank_sensitivity = 2.5
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.8484793, 1.1000001, 1.8021092e-07)
 collision_mask = 2
 
+[node name="ElevatorWheel" parent="Visual" unique_id=2065176023 instance=ExtResource("2_w4ouc")]
+transform = Transform3D(1, 0, 7.1054274e-15, 0, 1, 0, -7.1054274e-15, 0, 1, -2.8484793, 1.1000001, -0.6000002)
+collision_mask = 2
+
 [node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=1030078023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -3.2499998)
 shape = SubResource("BoxShape3D_w4ouc")
