@@ -72,14 +72,12 @@ class_name Airship
 @export var roll_damping: float = 0.2
 #endregion
 #region Pitch Stats
-## Force that pitches the airship up and down. It is multiplied by mass automatically so keep it low.
-@export var pitch_torque: float = 10.0
 ## Maximum pitching angle for the airship.
-@export var max_pitch_angle: float = 25.0
+@export var max_pitch_angle: float = 10.0
 ## Controls how aggressively the aircraft pitches back to 0 degrees.
-@export var pitch_stiffness: float = 200.0
+@export var pitch_stiffness: float = 100.0
 ## Damping stops the airship from pitching past the target angle.
-@export var pitch_damping: float = 0.8
+@export var pitch_damping: float = 0.4
 #endregion
 
 #region Non-export Variables
@@ -123,7 +121,7 @@ func _ready() -> void:
 	adjustable_lift = max_lift_force - min_lift_force
 
 func _physics_process(delta: float) -> void:
-	#_pitch_manager()
+	_pitch_manager()
 	_steering_manager()
 	_speed_manager(delta)
 	_lift_manager()
@@ -166,7 +164,10 @@ func _steering_manager() -> void:
 	apply_torque(global_transform.basis.z * bank_torque * mass)
 
 func _pitch_manager() -> void:
-	var pitch_angle_diff: float = angle_difference(rotation.x, deg_to_rad(0))
+	var speed_factor = remap(abs(current_speed), 0.0, full_speed / KPH_TO_MS_MULTI, 0.0, 1.0)
+	var target_pitch: float = max_pitch_angle * elevator_wheel.value * speed_factor
+	
+	var pitch_angle_diff: float = angle_difference(rotation.x, deg_to_rad(target_pitch))
 	var pitch_torque: float = (pitch_angle_diff * pitch_stiffness) - (angular_velocity.x * pitch_damping)
 	
 	apply_torque(global_transform.basis.x * pitch_torque * mass)
