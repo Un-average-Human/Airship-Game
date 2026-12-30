@@ -53,7 +53,7 @@ class_name Airship
 ## Slow speed is calculated by using a multiplier to get a percentage off of the max speed.
 @export var slow_speed: float = 10.0
 ## How many seconds it takes to accelerate from 0 to full speed.
-@export var secs_to_full_speed: float = 6.0
+@export var secs_to_full_speed: float = 10.0
 ## How much the airship lags behind the actual speed (2.0 is the equivalent to 0.5 seconds).
 @export var engine_responsiveness: float = 2.0
 #endregion
@@ -75,9 +75,9 @@ class_name Airship
 ## Maximum pitching angle for the airship.
 @export var max_pitch_angle: float = 10.0
 ## Controls how aggressively the aircraft pitches back to 0 degrees.
-@export var pitch_stiffness: float = 100.0
+@export var pitch_stiffness: float = 200.0
 ## Damping stops the airship from pitching past the target angle.
-@export var pitch_damping: float = 0.4
+@export var pitch_damping: float = 1.0
 #endregion
 
 #region Non-export Variables
