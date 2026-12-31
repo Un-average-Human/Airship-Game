@@ -1,5 +1,5 @@
 @icon("res://addons/at-icons/node3d/airplane.svg")
-extends VehicleBody3D
+extends RigidBody3D
 class_name Airplane
 
 @export_category("Plane Parts")
@@ -13,11 +13,7 @@ class_name Airplane
 
 @export_subgroup("Mechanical Components")
 @export var propellers: Array[MeshInstance3D]
-@export var tail_wheel: Node3D
 @export var guns: Array[MeshInstance3D]
-
-@export var wheels: Array[VehicleWheel3D]
-@export var wheel_synchronisers: Array[RemoteTransform3D]
 
 @export_subgroup("Propeller Stats")
 @export var max_propeller_rpm: float = 100
@@ -75,7 +71,6 @@ var drag_factor: float = 0.0
 @export var steer_input: float
 
 #grounded state
-var is_grounded: bool = true
 
 
 
@@ -106,9 +101,6 @@ func _manage_authority(driver_id: int):
 	#update synchroniser so it sends data from the correct player
 	set_multiplayer_authority(driver_id)
 	multiplayer_synchronizer.set_multiplayer_authority(driver_id)
-	
-	for synchroniser: RemoteTransform3D in wheel_synchronisers:
-		synchroniser.update_rotation = is_multiplayer_authority()
 
 
 
@@ -174,10 +166,6 @@ func _physics_process(delta: float) -> void:
 	for propeller in propellers:
 		propeller.rotate_z(current_propeller_speed * delta)
 	
-	#STEERING
-	var speed_factor: float = remap(linear_velocity.length(), 0.0, flight_speed_threshold, 1.0, 0.05)
-	steering = lerp(steering, steer_input * (MAX_STEER * speed_factor), delta * 5)
-	
 	##MULTIPLAYER
 	if not player_id or get_multiplayer_authority() != player_id or not is_multiplayer_authority():
 		return
@@ -189,60 +177,35 @@ func _physics_process(delta: float) -> void:
 	yaw_input = Input.get_axis("yaw_right", "yaw_left")
 	steer_input = Input.get_axis("steer_left", "steer_right")
 	
-	_ground_state_manager()
 	_controls(delta)
 	_testing()
-
-
-
-func _ground_state_manager():
-	var wheels_in_contact: int = 0
-	for wheel: VehicleWheel3D in wheels:
-		if wheel.is_in_contact():
-			var surface_normal = wheel.get_contact_normal()
-			if surface_normal.dot(Vector3.UP) > 0.5:
-				wheels_in_contact += 1
-	
-	if wheels_in_contact == 0 or linear_velocity.length() >= flight_speed_threshold and target_propeller_rpm >= max_propeller_rpm:
-		is_grounded = false
-	
-	elif wheels_in_contact >= 2:
-		is_grounded = true
-		drag_factor = 0.0
 
 
 
 func _controls(delta: float) -> void:
 	throttle = clamp(throttle + ((delta / throttle_charge_duration) * throttle_input), 0.0, 1.0)
 	
-	if is_grounded:
-		if linear_velocity.length() > max_speed or throttle == 0 or not is_engine_on:
-			brake = 50
-		else:
-			brake = 0
+	##PITCH
+	current_pitch_torque = move_toward(current_pitch_torque, pitch_torque * pitch_input, pitch_strength)
+	apply_torque(global_transform.basis.x * current_pitch_torque)
 	
-	else:
-		##PITCH
-		current_pitch_torque = move_toward(current_pitch_torque, pitch_torque * pitch_input, pitch_strength)
-		apply_torque(global_transform.basis.x * current_pitch_torque)
+	##ROLL
+	current_roll_torque = move_toward(current_roll_torque, roll_torque * roll_input, roll_strength)
+	apply_torque(global_transform.basis.z * current_roll_torque)
+	
+	##YAW
+	#turning
+	var yaw_torque = remap(linear_velocity.length(), 0.0, max_speed, max_yaw_torque, min_yaw_torque)
+	current_yaw_torque = move_toward(current_yaw_torque, yaw_torque * yaw_input, yaw_strength)
+	apply_torque(global_transform.basis.y * current_yaw_torque)
+	
+	#rolling
+	if rotation.z > deg_to_rad(-yaw_roll_angle) and yaw_input < 0:
+		apply_torque(global_transform.basis.z * current_yaw_torque)
 		
-		##ROLL
-		current_roll_torque = move_toward(current_roll_torque, roll_torque * roll_input, roll_strength)
-		apply_torque(global_transform.basis.z * current_roll_torque)
-		
-		##YAW
-		#turning
-		var yaw_torque = remap(linear_velocity.length(), 0.0, max_speed, max_yaw_torque, min_yaw_torque)
-		current_yaw_torque = move_toward(current_yaw_torque, yaw_torque * yaw_input, yaw_strength)
-		apply_torque(global_transform.basis.y * current_yaw_torque)
-		
-		#rolling
-		if rotation.z > deg_to_rad(-yaw_roll_angle) and yaw_input < 0:
-			apply_torque(global_transform.basis.z * current_yaw_torque)
-			
-		if rotation.z < deg_to_rad(yaw_roll_angle) and yaw_input > 0:
-			apply_torque(global_transform.basis.z * current_yaw_torque)
-			print(rad_to_deg(rotation.z))
+	if rotation.z < deg_to_rad(yaw_roll_angle) and yaw_input > 0:
+		apply_torque(global_transform.basis.z * current_yaw_torque)
+		print(rad_to_deg(rotation.z))
 
 	if is_engine_on:
 		#ACCELERATION
@@ -264,6 +227,5 @@ func _testing():
 	%ThrottleLabel.text = "Throttle: " + str(floor(throttle * 100)) + "%"
 	%EngineLabel.text = "Engine: ON" if is_engine_on else "Engine: OFF"
 	%SpeedLabel.text = "Speed: " + str(floor(linear_velocity.length()))
-	%GroundedLabel.text = "Grounded: TRUE" if is_grounded else "Grounded: FALSE"
 	%DragFactorLabel.text = "Drag Factor: " + str(floor(drag_factor))
 	%PropellerRPMLabel.text = "Propeller RPM: " + str(floor(current_propeller_speed))
