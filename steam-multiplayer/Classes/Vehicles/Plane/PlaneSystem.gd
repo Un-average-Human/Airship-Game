@@ -14,6 +14,7 @@ class_name Airplane
 @export_subgroup("Mechanical Components")
 @export var propellers: Array[MeshInstance3D]
 @export var guns: Array[MeshInstance3D]
+@export var hook_point: Marker3D
 
 @export_subgroup("Propeller Stats")
 @export var max_propeller_rpm: float = 100
