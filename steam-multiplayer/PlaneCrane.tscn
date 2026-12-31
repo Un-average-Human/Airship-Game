@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dcryw3pvvju6g"]
 
 [ext_resource type="Script" uid="uid://bthg6xm0tegqn" path="res://PlaneCrane.gd" id="1_0oxkw"]
+[ext_resource type="PackedScene" uid="uid://co7u7migct03b" path="res://Game/Planes/H-UG01Plane.scn" id="2_s1lgc"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hxrg0"]
 size = Vector3(8, 8, 8)
@@ -44,8 +45,11 @@ _data = {
 &"test_crane": SubResource("Animation_rowyu")
 }
 
-[node name="Area3D" type="Area3D" unique_id=39134862]
+[node name="Area3D" type="Area3D" unique_id=39134862 node_paths=PackedStringArray("trapeze_marker", "crane_animation_player")]
 script = ExtResource("1_0oxkw")
+trapeze_marker = NodePath("Node3D/MeshInstance3D/Marker3D")
+plane_scene = ExtResource("2_s1lgc")
+crane_animation_player = NodePath("AnimationPlayer")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1369975136]
 shape = SubResource("BoxShape3D_hxrg0")

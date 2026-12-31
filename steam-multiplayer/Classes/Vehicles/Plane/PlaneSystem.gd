@@ -56,11 +56,6 @@ var current_roll_torque: float = 0.0
 @export var yaw_roll_angle: float = 5.0
 var current_yaw_torque: float = 0.0
 
-#drag
-const DRAG_FACTOR_TIME: float = 2.5
-const DRAG_STRENGTH: float = 10.0
-var drag_factor: float = 0.0
-
 
 
 #input
@@ -71,16 +66,22 @@ var drag_factor: float = 0.0
 @export var yaw_input: float
 @export var steer_input: float
 
-#grounded state
 
 
-
+#multiplayer stuff
 @export_category("Multiplayer")
 @export var multiplayer_synchronizer: MultiplayerSynchronizer
 @export var player_id: int
 @export var pilot_seat: Marker3D
 @export var seat_remote_transform: RemoteTransform3D
 @export var pilot: Player
+
+
+
+#drag
+const DRAG_FACTOR_TIME: float = 2.5
+const DRAG_STRENGTH: float = 10.0
+var drag_factor: float = 0.0
 
 
 
@@ -92,6 +93,12 @@ func execute(player: Player):
 	else:
 		pilot = player
 		_start_piloting()
+
+
+
+#hook
+var attached_hook: Area3D
+var can_dock: bool = false
 
 
 
