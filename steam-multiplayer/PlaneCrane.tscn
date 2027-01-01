@@ -45,10 +45,12 @@ _data = {
 &"test_crane": SubResource("Animation_rowyu")
 }
 
-[node name="Area3D" type="Area3D" unique_id=39134862 node_paths=PackedStringArray("trapeze_marker")]
+[node name="Area3D" type="Area3D" unique_id=571437973 node_paths=PackedStringArray("trapeze_marker", "animation_player")]
 script = ExtResource("1_0oxkw")
 trapeze_marker = NodePath("Node3D/MeshInstance3D/Marker3D")
 plane_scene = ExtResource("2_s1lgc")
+animation_player = NodePath("AnimationPlayer")
+metadata/_custom_type_script = "uid://bthg6xm0tegqn"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1369975136]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)

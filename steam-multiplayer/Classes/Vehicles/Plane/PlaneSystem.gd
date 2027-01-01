@@ -86,8 +86,8 @@ var drag_factor: float = 0.0
 
 
 #hook
-var is_hooked: bool = false
 var hook_armed: bool = false
+var trapeze: Trapeze = null
 
 
 
@@ -184,7 +184,7 @@ func _physics_process(delta: float) -> void:
 	throttle_input = Input.get_axis("throttle_down", "throttle_up")
 	throttle = clamp(throttle + ((delta / throttle_charge_duration) * throttle_input), 0.0, 1.0)
 	
-	if is_hooked:
+	if trapeze:
 		pitch_input = 0.0
 		roll_input = 0.0
 		yaw_input = 0.0
