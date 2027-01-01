@@ -147,7 +147,10 @@ func _unhandled_input(_event: InputEvent) -> void:
 		execute(pilot)
 	
 	if Input.is_action_just_pressed("toggle_hook"):
-		hook_armed = !hook_armed
+		if trapeze:
+			trapeze.detach_plane()
+		else:
+			hook_armed = !hook_armed
 	
 	if Input.is_action_just_pressed("toggle_crane"):
 		pass
@@ -243,3 +246,4 @@ func _testing():
 	%SpeedLabel.text = "Speed: " + str(floor(linear_velocity.length()))
 	%DragFactorLabel.text = "Drag Factor: " + str(floor(drag_factor))
 	%PropellerRPMLabel.text = "Propeller RPM: " + str(floor(current_propeller_speed))
+	%ArmedHook.text = "Hook: Armed" if hook_armed else "Hook: Unarmed"

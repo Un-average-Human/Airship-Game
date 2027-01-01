@@ -26,6 +26,26 @@ func attach_plane(plane_path: NodePath) -> void:
 	docked_plane.freeze = true
 	docked_plane.trapeze = self
 
+func detach_plane() -> void:
+	if not docked_plane or not trapeze_lowered:
+		return
+	
+	var plane: Airplane = docked_plane
+	docked_plane = null
+	
+	plane.trapeze = null
+	plane.hook_armed = false
+	
+	plane.freeze = false
+	
+	if plane.is_multiplayer_authority():
+		var airship_vel: Vector3
+		if airship:
+			airship_vel = airship.linear_velocity
+		else:
+			airship_vel = Vector3.ZERO
+		plane.linear_velocity = airship_vel - (global_basis.y * 2.0)
+
 
 
 func lower_crane() -> void:
@@ -33,15 +53,21 @@ func lower_crane() -> void:
 		return
 	
 	if trapeze_lowered:
-		animation_player.play_backwards("test_crane")
 		trapeze_lowered = false
+		animation_player.play_backwards("test_crane")
+		await animation_player.animation_finished
 	else:
 		animation_player.play("test_crane")
+		await animation_player.animation_finished
 		trapeze_lowered = true
 
 
 
 func _physics_process(delta: float) -> void:
+	for body: Airplane in get_overlapping_bodies():
+		if body.hook_armed:
+			attach_plane(body.get_path())
+	
 	if not docked_plane:
 		return
 	
