@@ -100,8 +100,6 @@ func execute(player: Player):
 		pilot = player
 		_start_piloting()
 
-
-
 @rpc("any_peer", "call_local", "reliable")
 func _manage_authority(driver_id: int):
 	player_id = driver_id
@@ -109,8 +107,6 @@ func _manage_authority(driver_id: int):
 	#update synchroniser so it sends data from the correct player
 	set_multiplayer_authority(driver_id)
 	multiplayer_synchronizer.set_multiplayer_authority(driver_id)
-
-
 
 func _start_piloting():
 	if player_id == 0:
@@ -125,13 +121,13 @@ func _start_piloting():
 func _stop_piloting():
 	if pilot.has_node("CollisionShape3D"):
 		pilot.get_node("CollisionShape3D").disabled = false
-		
+	
 	seat_remote_transform.remote_path = ""
 	pilot.global_rotation = Vector3(0.0, pilot.global_position.y, 0.0)
 	pilot.camera.make_current()
 	pilot.can_move = true
 	pilot.is_camera_locked = false
-		
+	
 	pilot = null
 	player_id = 0
 
@@ -144,11 +140,17 @@ func _unhandled_input(_event: InputEvent) -> void:
 	if Input.is_action_just_pressed("start_engine"):
 		is_engine_on = !is_engine_on
 	
-	if Input.is_action_just_pressed("interact") and player_id != 0 and pilot:
+	if not player_id != 0 or not pilot:
+		return
+		
+	if Input.is_action_just_pressed("interact"):
 		execute(pilot)
 	
-	if Input.is_action_just_pressed("toggle_hook") and player_id != 0 and pilot:
+	if Input.is_action_just_pressed("toggle_hook"):
 		hook_armed = !hook_armed
+	
+	if Input.is_action_just_pressed("toggle_crane"):
+		pass
 
 func _physics_process(delta: float) -> void:
 	##VISUALS
@@ -156,7 +158,6 @@ func _physics_process(delta: float) -> void:
 	
 	for aileron: MeshInstance3D in left_aileron:
 		aileron.rotation.x = lerp(aileron.rotation.x, roll_input * deg_to_rad(angle), delta * 5)
-		
 	for aileron: MeshInstance3D in right_aileron:
 		aileron.rotation.x = lerp(aileron.rotation.x, roll_input * deg_to_rad(-angle), delta * 5)
 	
@@ -170,8 +171,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		target_propeller_rpm = 0.0
 		current_propeller_speed = lerp(current_propeller_speed, target_propeller_rpm, (propeller_acceleration / propeller_acceleration_duration) * delta)
-		
-		
+	
 	for propeller in propellers:
 		propeller.rotate_z(current_propeller_speed * delta)
 	
@@ -182,6 +182,7 @@ func _physics_process(delta: float) -> void:
 	##INPUTS
 	_testing()
 	throttle_input = Input.get_axis("throttle_down", "throttle_up")
+	throttle = clamp(throttle + ((delta / throttle_charge_duration) * throttle_input), 0.0, 1.0)
 	
 	if is_hooked:
 		pitch_input = 0.0
@@ -198,8 +199,6 @@ func _physics_process(delta: float) -> void:
 
 
 func _controls(delta: float) -> void:
-	throttle = clamp(throttle + ((delta / throttle_charge_duration) * throttle_input), 0.0, 1.0)
-	
 	##PITCH
 	current_pitch_torque = move_toward(current_pitch_torque, pitch_torque * pitch_input, pitch_strength)
 	apply_torque(global_transform.basis.x * current_pitch_torque)
