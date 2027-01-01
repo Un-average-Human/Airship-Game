@@ -85,6 +85,12 @@ var drag_factor: float = 0.0
 
 
 
+#hook
+var is_hooked: bool = false
+var hook_armed: bool = false
+
+
+
 func execute(player: Player):
 	get_viewport().set_input_as_handled()
 	_manage_authority.rpc(int(player.name))
@@ -93,12 +99,6 @@ func execute(player: Player):
 	else:
 		pilot = player
 		_start_piloting()
-
-
-
-#hook
-var attached_hook: Area3D
-var can_dock: bool = false
 
 
 
@@ -146,8 +146,9 @@ func _unhandled_input(_event: InputEvent) -> void:
 	
 	if Input.is_action_just_pressed("interact") and player_id != 0 and pilot:
 		execute(pilot)
-
-
+	
+	if Input.is_action_just_pressed("toggle_hook") and player_id != 0 and pilot:
+		hook_armed = !hook_armed
 
 func _physics_process(delta: float) -> void:
 	##VISUALS
@@ -179,14 +180,20 @@ func _physics_process(delta: float) -> void:
 		return
 	
 	##INPUTS
+	_testing()
 	throttle_input = Input.get_axis("throttle_down", "throttle_up")
+	
+	if is_hooked:
+		pitch_input = 0.0
+		roll_input = 0.0
+		yaw_input = 0.0
+		return
+	
 	pitch_input = Input.get_axis("pitch_down", "pitch_up")
 	roll_input = Input.get_axis("roll_right", "roll_left")
 	yaw_input = Input.get_axis("yaw_right", "yaw_left")
-	steer_input = Input.get_axis("steer_left", "steer_right")
 	
 	_controls(delta)
-	_testing()
 
 
 
